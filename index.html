@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>休息之後，繼續前進 — 旅行熱炒店 2026/2027 年講座與聽友小聚</title>
+  <meta
+    name="description"
+    content="旅行熱炒店 2026/2027 年講座與聽友小聚《休息之後，繼續前進》講座大綱與延伸連結。"
+  />
+  <meta property="og:title" content="休息之後，繼續前進" />
+  <meta property="og:description" content="旅行熱炒店 2026/2027 年講座與聽友小聚 — 講座大綱與延伸資料" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body id="top">
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header class="hero" id="hero">
+    <div class="hero-eyebrow">旅行熱炒店講座與聽友小聚 · 2026 / 2027</div>
+    <h1 class="hero-title">休息之後，繼續前進</h1>
+  </header>
+
+  <nav class="chapter-nav-wrap" aria-label="章節快速導覽">
+    <div class="chapter-nav" id="chapter-nav"></div>
+  </nav>
+
+  <!--
+    Page sections and items are driven by ./content.json.
+    Supported item modes:
+      - (omitted)       : External link (new tab) when href is set, otherwise placeholder
+      - "deck"          : Inline HTML mini-deck (defined in ./decks.js via "deck": "<key>")
+      - "html-page"     : Standalone local HTML page in overlay (e.g. "./slides/06a-workflow.html")
+      - "map"           : Embedded itinerary map (itimap) in 16:9 overlay
+      - "google-slides" : Embedded Google Slides (/edit, /pub, or /embed URL)
+      - "youtube"       : Embedded YouTube video (supports watch?v=, youtu.be, shorts, ?t=, start/end)
+      - "image"         : Zoomable full-page image / static map (optional "badge": "地圖")
+  -->
+  <main id="outline-main"></main>
+
+  <footer id="site-footer"></footer>
+
+  <!-- Built-in Slide / Embed Lightbox Modal -->
+  <div class="viewer-backdrop" id="viewer-backdrop" aria-hidden="true">
+    <div class="viewer-shell" id="viewer-shell" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+      <div class="viewer-bar">
+        <div class="viewer-heading">
+          <span class="viewer-code" id="viewer-code">01-a</span>
+          <span class="viewer-title" id="viewer-title">投影片</span>
+        </div>
+        <div class="viewer-actions">
+          <a class="viewer-btn" id="viewer-open-tab" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            在新分頁開啟 ↗
+          </a>
+          <button class="viewer-btn" id="viewer-fullscreen" type="button" title="切換全螢幕 (F)">
+            全螢幕
+          </button>
+          <button class="viewer-btn viewer-btn--close" id="viewer-close" type="button" title="關閉 (Esc)">
+            關閉 ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="viewer-stage" id="viewer-stage"></div>
+
+      <div class="viewer-deck-bar" id="viewer-deck-bar">
+        <button class="viewer-btn" id="deck-prev" type="button">← 上一頁</button>
+        <div class="deck-dots" id="deck-dots"></div>
+        <div class="deck-nav-right">
+          <span class="deck-counter" id="deck-counter">1 / 1</span>
+          <button class="viewer-btn" id="deck-next" type="button">下一頁 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./decks.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

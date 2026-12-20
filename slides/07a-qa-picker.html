@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抽選聽眾問題 — 旅行熱炒店 2026/2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --ink: #1a1918;
+      --ink-muted: #5c5850;
+      --ink-subtle: #847e74;
+      --accent: #c43e29;
+      --accent-soft: rgba(196, 62, 41, 0.1);
+      --border: rgba(26, 25, 24, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      min-height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+
+    .kicker {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 260px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 8px 28px rgba(26, 25, 24, 0.05);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card.is-rolling {
+      border-color: var(--accent);
+      transform: scale(0.99);
+    }
+
+    .q-meta {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      margin: 0;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(22px, 3.2vw, 34px);
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 28ch;
+    }
+
+    .q-from {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 13px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .status {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="kicker">07-a · 天南地北亂聊時間</div>
+
+    <div class="card" id="card">
+      <span class="q-meta" id="q-meta">準備就緒</span>
+      <p class="q-text" id="q-text">按下「抽一題」或空白鍵，隨機抽出聽眾提問！</p>
+      <p class="q-from" id="q-from">可在 slides/07a-qa-picker.html 中替換成現場收集的問題清單</p>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" id="draw-btn">抽一題（Space）</button>
+      <button class="btn-secondary" id="reset-btn">重設題庫</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    // 把這裡替換成你從報名表單收集的聽眾問題
+    const QUESTIONS = [
+      { from: "範例聽友 A", text: "這幾年旅行這麼多地方，有沒有哪個瞬間讓你覺得『還好我有出發』？" },
+      { from: "範例聽友 B", text: "在規劃像玻利維亞、北印度這種交通比較複雜的路線時，你通常怎麼抓緩衝時間？" },
+      { from: "範例聽友 C", text: "做節目跟單純自己去玩，看世界的方式有什麼不一樣？" },
+      { from: "範例聽友 D", text: "今年最念念不忘的一道當地料理是什麼？" },
+      { from: "範例聽友 E", text: "2027 年最想去、但目前還沒排進行程表的夢想清單是哪裡？" },
+    ];
+
+    let remaining = [...QUESTIONS];
+    let drawnCount = 0;
+
+    const cardEl = document.getElementById("card");
+    const metaEl = document.getElementById("q-meta");
+    const textEl = document.getElementById("q-text");
+    const fromEl = document.getElementById("q-from");
+    const statusEl = document.getElementById("status");
+    const drawBtn = document.getElementById("draw-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function updateStatus() {
+      statusEl.textContent = `已抽出 ${drawnCount} / ${QUESTIONS.length} 題 · 剩餘 ${remaining.length} 題`;
+    }
+
+    function drawQuestion() {
+      if (remaining.length === 0) {
+        metaEl.textContent = "全部抽完啦";
+        textEl.textContent = "題庫中的所有問題都已經抽完，可以按「重設題庫」或開放現場舉手！";
+        fromEl.textContent = "";
+        return;
+      }
+
+      cardEl.classList.add("is-rolling");
+      let ticks = 0;
+      const roll = setInterval(() => {
+        const preview = remaining[Math.floor(Math.random() * remaining.length)];
+        textEl.textContent = preview.text;
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(roll);
+          const pickIdx = Math.floor(Math.random() * remaining.length);
+          const picked = remaining.splice(pickIdx, 1)[0];
+          drawnCount++;
+          metaEl.textContent = `Q${String(drawnCount).padStart(2, "0")}`;
+          textEl.textContent = picked.text;
+          fromEl.textContent = `提問者：${picked.from}`;
+          cardEl.classList.remove("is-rolling");
+          updateStatus();
+        }
+      }, 55);
+    }
+
+    function resetPool() {
+      remaining = [...QUESTIONS];
+      drawnCount = 0;
+      metaEl.textContent = "準備就緒";
+      textEl.textContent = "按下「抽一題」或空白鍵，隨機抽出聽眾提問！";
+      fromEl.textContent = "可在 slides/07a-qa-picker.html 中替換成現場收集的問題清單";
+      updateStatus();
+    }
+
+    drawBtn.addEventListener("click", drawQuestion);
+    resetBtn.addEventListener("click", resetPool);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        window.parent.postMessage({ type: "close-slide-modal" }, "*");
+      } else if (e.code === "Space" || e.key === "Enter") {
+        e.preventDefault();
+        drawQuestion();
+      }
+    });
+
+    updateStatus();
+  </script>
+</body>
+</html>

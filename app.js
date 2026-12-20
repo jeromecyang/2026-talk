@@ -1,0 +1,887 @@
+(function () {
+  const ICONS = {
+    external: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M6 14L14 6M14 6H7.5M14 6V12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`,
+    slide: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="2.75" y="4" width="14.5" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M10 14V17M7 17H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M8.5 7.2L12.2 9L8.5 10.8V7.2Z" fill="currentColor"/>
+    </svg>`,
+    htmlPage: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="2.75" y="4" width="14.5" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M2.75 7.5H17.25" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="5.5" cy="5.75" r="0.7" fill="currentColor"/>
+      <circle cx="7.7" cy="5.75" r="0.7" fill="currentColor"/>
+    </svg>`,
+    map: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M2.75 5.2L7.5 3.5L12.5 5.5L17.25 3.8V14.8L12.5 16.5L7.5 14.5L2.75 16.2V5.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M7.5 3.5V14.5M12.5 5.5V16.5" stroke="currentColor" stroke-width="1.4"/>
+    </svg>`,
+    youtube: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="2.5" y="4.25" width="15" height="11.5" rx="3" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M8.5 7.6L13 10L8.5 12.4V7.6Z" fill="currentColor"/>
+    </svg>`,
+    image: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="7.2" cy="7.8" r="1.25" fill="currentColor"/>
+      <path d="M3.5 14L7.8 10.2L10.8 12.8L13.5 10.4L16.5 13.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+  };
+
+  const heroEl = document.getElementById("hero");
+  const navEl = document.getElementById("chapter-nav");
+  const mainEl = document.getElementById("outline-main");
+  const footerEl = document.getElementById("site-footer");
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("is-visible");
+    }, 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Parse YouTube timestamp strings like "90", "90s", "1m30s", "1h2m3s" into seconds
+  function parseYouTubeTime(val) {
+    if (!val) return 0;
+    const s = String(val).trim();
+    if (/^\d+$/.test(s)) return Number(s);
+    const match = s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+    if (!match) return 0;
+    return Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0);
+  }
+
+  // Normalize any YouTube URL (watch?v=, youtu.be/, shorts/, embed/) to an embed URL
+  function toYouTubeEmbedUrl(rawUrl, startOverride, endOverride) {
+    const trimmed = (rawUrl || "").trim();
+    if (!trimmed || trimmed === "#") return "";
+    try {
+      const parsed = new URL(trimmed);
+      let videoId = "";
+
+      if (parsed.hostname.includes("youtu.be")) {
+        videoId = parsed.pathname.replace(/^\/+/, "").split("/")[0];
+      } else if (parsed.pathname === "/watch") {
+        videoId = parsed.searchParams.get("v") || "";
+      } else {
+        const pathMatch = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/);
+        if (pathMatch) videoId = pathMatch[1];
+      }
+
+      if (!videoId) return "";
+
+      const params = new URLSearchParams({ rel: "0", modestbranding: "1" });
+      const startSec =
+        parseYouTubeTime(startOverride) ||
+        parseYouTubeTime(parsed.searchParams.get("t")) ||
+        parseYouTubeTime(parsed.searchParams.get("start"));
+      const endSec =
+        parseYouTubeTime(endOverride) ||
+        parseYouTubeTime(parsed.searchParams.get("end"));
+
+      if (startSec > 0) params.set("start", String(startSec));
+      if (endSec > 0) params.set("end", String(endSec));
+
+      return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    } catch {
+      return "";
+    }
+  }
+
+  // Normalize any Google Slides URL (/edit, /present, /pub, /embed) into an embeddable URL
+  function toGoogleSlidesEmbedUrl(rawUrl) {
+    const trimmed = (rawUrl || "").trim();
+    if (!trimmed || trimmed === "#") return "";
+
+    try {
+      const parsed = new URL(trimmed);
+      const hash = parsed.hash || "";
+
+      // Already a published /d/e/... link
+      const pubMatch = parsed.pathname.match(/\/presentation\/d\/e\/([^/]+)/);
+      if (pubMatch) {
+        return `https://docs.google.com/presentation/d/e/${pubMatch[1]}/embed?start=false&loop=false&delayms=3000${hash}`;
+      }
+
+      // Standard /presentation/d/<ID>/edit (or /present, /embed, /preview)
+      const stdMatch = parsed.pathname.match(/\/presentation\/d\/([^/]+)/);
+      if (stdMatch) {
+        return `https://docs.google.com/presentation/d/${stdMatch[1]}/embed?start=false&loop=false&delayms=3000${hash}`;
+      }
+
+      return trimmed;
+    } catch {
+      return "";
+    }
+  }
+
+  // Modal state & elements
+  const backdrop = document.getElementById("viewer-backdrop");
+  const shell = document.getElementById("viewer-shell");
+  const stage = document.getElementById("viewer-stage");
+  const codeEl = document.getElementById("viewer-code");
+  const titleEl = document.getElementById("viewer-title");
+  const openTabBtn = document.getElementById("viewer-open-tab");
+  const fullscreenBtn = document.getElementById("viewer-fullscreen");
+  const closeBtn = document.getElementById("viewer-close");
+  const deckBar = document.getElementById("viewer-deck-bar");
+  const deckDots = document.getElementById("deck-dots");
+  const deckCounter = document.getElementById("deck-counter");
+  const deckPrevBtn = document.getElementById("deck-prev");
+  const deckNextBtn = document.getElementById("deck-next");
+
+  let activeDeck = null;
+  let activeSlideIdx = 0;
+  let lastTriggerEl = null;
+
+  function renderDeckSlide() {
+    if (!activeDeck || !activeDeck.slides?.length) return;
+    const slides = activeDeck.slides;
+    const slide = slides[activeSlideIdx];
+
+    let html = "";
+    if (slide.layout === "cover") {
+      html = `
+        <div class="deck-canvas">
+          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+          <h2 class="deck-cover-title">${escapeHtml(slide.title)}</h2>
+          ${slide.subtitle ? `<p class="deck-cover-sub">${escapeHtml(slide.subtitle)}</p>` : ""}
+          ${slide.note ? `<div class="deck-cover-note">${escapeHtml(slide.note)}</div>` : ""}
+        </div>
+      `;
+    } else if (slide.layout === "cards") {
+      html = `
+        <div class="deck-canvas">
+          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+          <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
+          <div class="deck-cards">
+            ${(slide.cards || [])
+              .map(
+                (c) => `
+                <div class="deck-card">
+                  ${
+                    c.image
+                      ? `<div class="deck-card-media">
+                           <img
+                             src="${escapeHtml(c.image)}"
+                             alt="${escapeHtml(c.imageAlt || c.title || "")}"
+                             style="${c.imageFit ? `object-fit:${escapeHtml(c.imageFit)};` : ""}${c.imagePosition ? `object-position:${escapeHtml(c.imagePosition)};` : ""}"
+                           />
+                         </div>`
+                      : ""
+                  }
+                  ${c.tag ? `<span class="deck-card-tag">${escapeHtml(c.tag)}</span>` : ""}
+                  <h3 class="deck-card-title">${escapeHtml(c.title)}</h3>
+                  <p class="deck-card-body">${escapeHtml(c.body)}</p>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    } else if (slide.layout === "bullets") {
+      html = `
+        <div class="deck-canvas">
+          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+          <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
+          <ul class="deck-bullets">
+            ${(slide.items || [])
+              .map(
+                (item) => `
+                <li class="deck-bullet">
+                  <div class="deck-bullet-h">${escapeHtml(item.heading)}</div>
+                  <div class="deck-bullet-b">${escapeHtml(item.body)}</div>
+                </li>
+              `
+              )
+              .join("")}
+          </ul>
+          ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}
+        </div>
+      `;
+    } else if (slide.layout === "quote") {
+      html = `
+        <div class="deck-canvas">
+          <div class="deck-quote-wrap">
+            ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+            <blockquote class="deck-quote">${escapeHtml(slide.quote)}</blockquote>
+            ${slide.attribution ? `<div class="deck-attribution">— ${escapeHtml(slide.attribution)}</div>` : ""}
+          </div>
+        </div>
+      `;
+    } else if (slide.layout === "split") {
+      html = `
+        <div class="deck-canvas">
+          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+          <div class="deck-split">
+            <div>
+              <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
+              <p class="deck-card-body" style="font-size: 16px;">${escapeHtml(slide.body)}</p>
+            </div>
+            <div>
+              <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.caption || slide.title)}" />
+              ${slide.caption ? `<div class="deck-caption">${escapeHtml(slide.caption)}</div>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (slide.layout === "image") {
+      const isCover = slide.imageFit === "cover";
+      html = `
+        <div class="deck-canvas deck-canvas--image">
+          <div class="deck-image-frame ${isCover ? "deck-image-frame--cover" : ""}">
+            <img
+              src="${escapeHtml(slide.image)}"
+              alt="${escapeHtml(slide.imageAlt || slide.caption || slide.title || "")}"
+              style="${slide.imagePosition ? `object-position:${escapeHtml(slide.imagePosition)};` : ""}"
+            />
+          </div>
+          ${
+            slide.kicker || slide.title
+              ? `<div class="deck-image-head">
+                   ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+                   ${slide.title ? `<h2 class="deck-image-title">${escapeHtml(slide.title)}</h2>` : ""}
+                 </div>`
+              : ""
+          }
+          ${slide.caption ? `<div class="deck-image-caption">${escapeHtml(slide.caption)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    stage.innerHTML = html;
+    deckCounter.textContent = `${activeSlideIdx + 1} / ${slides.length}`;
+    deckPrevBtn.disabled = activeSlideIdx === 0;
+    deckNextBtn.disabled = activeSlideIdx === slides.length - 1;
+    deckPrevBtn.style.opacity = activeSlideIdx === 0 ? "0.45" : "1";
+    deckNextBtn.style.opacity = activeSlideIdx === slides.length - 1 ? "0.45" : "1";
+
+    deckDots.innerHTML = slides
+      .map(
+        (_, idx) => `
+        <button
+          class="deck-dot ${idx === activeSlideIdx ? "is-active" : ""}"
+          type="button"
+          aria-label="第 ${idx + 1} 頁"
+          data-slide="${idx}"
+        ></button>
+      `
+      )
+      .join("");
+
+    deckDots.querySelectorAll(".deck-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        activeSlideIdx = Number(dot.dataset.slide);
+        renderDeckSlide();
+      });
+    });
+  }
+
+  function renderZoomableImage(src, label) {
+    stage.innerHTML = `
+      <div class="img-viewer" id="img-viewer" title="點擊放大 / 拖曳移動 / 滾輪縮放">
+        <img class="img-viewer-img" id="img-viewer-img" src="${escapeHtml(src)}" alt="${escapeHtml(label)}" />
+        <div class="img-viewer-toolbar" id="img-viewer-toolbar">
+          <button class="img-viewer-btn" id="img-zoom-out" type="button" aria-label="縮小">−</button>
+          <span class="img-viewer-level" id="img-zoom-level">100%</span>
+          <button class="img-viewer-btn" id="img-zoom-in" type="button" aria-label="放大">+</button>
+          <button class="img-viewer-btn" id="img-zoom-reset" type="button">重設</button>
+        </div>
+      </div>
+    `;
+
+    const viewer = document.getElementById("img-viewer");
+    const img = document.getElementById("img-viewer-img");
+    const toolbar = document.getElementById("img-viewer-toolbar");
+    const levelEl = document.getElementById("img-zoom-level");
+    const btnOut = document.getElementById("img-zoom-out");
+    const btnIn = document.getElementById("img-zoom-in");
+    const btnReset = document.getElementById("img-zoom-reset");
+
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let originTx = 0;
+    let originTy = 0;
+
+    function applyTransform() {
+      if (scale <= 1.01) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+      }
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      levelEl.textContent = `${Math.round(scale * 100)}%`;
+      viewer.classList.toggle("is-zoomed", scale > 1);
+    }
+
+    function setZoom(nextScale, clientX, clientY) {
+      const clamped = Math.min(4, Math.max(1, nextScale));
+      if (clamped === 1) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+        applyTransform();
+        return;
+      }
+      if (clientX !== undefined && clientY !== undefined) {
+        const rect = viewer.getBoundingClientRect();
+        const cx = clientX - (rect.left + rect.width / 2);
+        const cy = clientY - (rect.top + rect.height / 2);
+        const ratio = clamped / scale;
+        tx = cx - (cx - tx) * ratio;
+        ty = cy - (cy - ty) * ratio;
+      }
+      scale = clamped;
+      applyTransform();
+    }
+
+    img.addEventListener("error", () => {
+      stage.innerHTML = `
+        <div class="img-viewer-fallback">
+          <div class="deck-kicker">找不到圖片檔案</div>
+          <h3 style="margin:0; font-family:var(--font-serif); font-size:24px;">${escapeHtml(label)}</h3>
+          <p style="margin:0; color:var(--ink-muted); max-width:48ch;">
+            請將圖片儲存到 <code>${escapeHtml(src)}</code> 後重新整理頁面即可顯示（支援點擊放大與拖曳平移）。
+          </p>
+        </div>
+      `;
+    });
+
+    toolbar.addEventListener("pointerdown", (e) => e.stopPropagation());
+    toolbar.addEventListener("click", (e) => e.stopPropagation());
+
+    btnIn.addEventListener("click", () => setZoom(scale * 1.4));
+    btnOut.addEventListener("click", () => setZoom(scale / 1.4));
+    btnReset.addEventListener("click", () => setZoom(1));
+
+    viewer.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        setZoom(scale * factor, e.clientX, e.clientY);
+      },
+      { passive: false }
+    );
+
+    viewer.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      originTx = tx;
+      originTy = ty;
+      viewer.setPointerCapture(e.pointerId);
+      if (scale > 1) viewer.classList.add("is-dragging");
+    });
+
+    viewer.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      if (scale > 1) {
+        tx = originTx + dx;
+        ty = originTy + dy;
+        applyTransform();
+      }
+    });
+
+    viewer.addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      viewer.classList.remove("is-dragging");
+      if (!moved) {
+        if (scale === 1) {
+          setZoom(2.2, e.clientX, e.clientY);
+        } else {
+          setZoom(1);
+        }
+      }
+    });
+  }
+
+  function renderGoogleSlidesTester(itemId, label) {
+    const exampleJson = JSON.stringify(
+      {
+        id: itemId || "2c",
+        label,
+        mode: "google-slides",
+        href: "https://docs.google.com/presentation/d/YOUR_SLIDE_ID/edit",
+      },
+      null,
+      2
+    );
+
+    stage.innerHTML = `
+      <div class="gslides-setup">
+        <div class="deck-kicker">Google Slides 嵌入預覽模式</div>
+        <h3>貼上 Google Slides 連結即可直接內嵌播放</h3>
+        <p>
+          在 Google Slides 點選「檔案 → 共用 → 發布到網路」（或確認簡報設為「知道連結的任何人均可檢視」），將網址貼到下方即可立刻預覽，支援跳轉至特定頁碼（<code>#slide=id.xxx</code>）。
+        </p>
+        <form class="gslides-form" id="gslides-test-form">
+          <input
+            class="gslides-input"
+            id="gslides-test-input"
+            type="url"
+            placeholder="https://docs.google.com/presentation/d/..."
+            required
+          />
+          <button class="gslides-submit" type="submit">預覽嵌入</button>
+        </form>
+        <div class="gslides-code">${escapeHtml(exampleJson)}</div>
+      </div>
+    `;
+
+    const form = document.getElementById("gslides-test-form");
+    const input = document.getElementById("gslides-test-input");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = input.value.trim();
+      const embedUrl = toGoogleSlidesEmbedUrl(raw);
+      if (!embedUrl) {
+        showToast("請輸入有效的 Google Slides 網址");
+        return;
+      }
+      openTabBtn.href = raw;
+      openTabBtn.hidden = false;
+      stage.innerHTML = `<iframe class="viewer-iframe" src="${escapeHtml(embedUrl)}" allowfullscreen></iframe>`;
+    });
+  }
+
+  function openViewer(link, updateHash = true) {
+    const mode = link.dataset.mode;
+    const itemId = link.dataset.id || "";
+    const label = link.querySelector(".point-label")?.textContent?.trim() || "投影片";
+    const href = (link.getAttribute("href") || "").trim();
+
+    lastTriggerEl = link;
+    activeDeck = null;
+    activeSlideIdx = 0;
+    deckBar.classList.remove("is-visible");
+    openTabBtn.hidden = true;
+    openTabBtn.textContent = "在新分頁開啟 ↗";
+
+    codeEl.textContent = itemId.toUpperCase() || "SLIDE";
+    titleEl.textContent = label;
+
+    if (mode === "deck") {
+      const deckKey = link.dataset.deck;
+      const deck = window.TALK_DECKS && window.TALK_DECKS[deckKey];
+      if (!deck) {
+        showToast(`找不到簡報資料：${deckKey}`);
+        return;
+      }
+      activeDeck = deck;
+      deckBar.classList.add("is-visible");
+      renderDeckSlide();
+    } else if (mode === "html-page" || mode === "map") {
+      openTabBtn.href = href;
+      openTabBtn.hidden = false;
+      stage.innerHTML = `<iframe class="viewer-iframe" src="${escapeHtml(href)}" title="${escapeHtml(label)}" allowfullscreen></iframe>`;
+    } else if (mode === "image") {
+      if (!href || href === "#") {
+        showToast("尚未設定圖片路徑");
+        return;
+      }
+      openTabBtn.href = href;
+      openTabBtn.hidden = false;
+      renderZoomableImage(href, label);
+    } else if (mode === "youtube") {
+      const embedUrl = toYouTubeEmbedUrl(href, link.dataset.start, link.dataset.end);
+      if (!embedUrl) {
+        showToast("無法解析 YouTube 影片網址");
+        return;
+      }
+      openTabBtn.href = href;
+      openTabBtn.textContent = "在 YouTube 開啟 ↗";
+      openTabBtn.hidden = false;
+      stage.innerHTML = `<iframe
+        class="viewer-iframe"
+        src="${escapeHtml(embedUrl)}"
+        title="${escapeHtml(label)}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>`;
+    } else if (mode === "google-slides") {
+      const embedUrl = toGoogleSlidesEmbedUrl(href);
+      if (embedUrl) {
+        openTabBtn.href = href;
+        openTabBtn.hidden = false;
+        stage.innerHTML = `<iframe class="viewer-iframe" src="${escapeHtml(embedUrl)}" title="${escapeHtml(label)}" allowfullscreen></iframe>`;
+      } else {
+        renderGoogleSlidesTester(itemId, label);
+      }
+    }
+
+    backdrop.classList.add("is-open");
+    backdrop.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+
+    if (updateHash && itemId) {
+      history.replaceState(null, "", `#open=${encodeURIComponent(itemId)}`);
+    }
+  }
+
+  function closeViewer() {
+    if (!backdrop.classList.contains("is-open")) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    backdrop.classList.remove("is-open");
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    stage.innerHTML = "";
+    activeDeck = null;
+    if (location.hash.startsWith("#open=")) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    if (lastTriggerEl) {
+      lastTriggerEl.focus({ preventScroll: true });
+    }
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      shell.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  closeBtn.addEventListener("click", closeViewer);
+  fullscreenBtn.addEventListener("click", toggleFullscreen);
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeViewer();
+  });
+
+  deckPrevBtn.addEventListener("click", () => {
+    if (activeDeck && activeSlideIdx > 0) {
+      activeSlideIdx--;
+      renderDeckSlide();
+    }
+  });
+
+  deckNextBtn.addEventListener("click", () => {
+    if (activeDeck && activeSlideIdx < activeDeck.slides.length - 1) {
+      activeSlideIdx++;
+      renderDeckSlide();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!backdrop.classList.contains("is-open")) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") {
+      if (e.key === "Escape") closeViewer();
+      return;
+    }
+
+    if (e.key === "Escape") {
+      closeViewer();
+    } else if (e.key.toLowerCase() === "f") {
+      toggleFullscreen();
+    } else if (activeDeck && (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown")) {
+      e.preventDefault();
+      if (activeSlideIdx < activeDeck.slides.length - 1) {
+        activeSlideIdx++;
+        renderDeckSlide();
+      }
+    } else if (activeDeck && (e.key === "ArrowLeft" || e.key === "PageUp")) {
+      e.preventDefault();
+      if (activeSlideIdx > 0) {
+        activeSlideIdx--;
+        renderDeckSlide();
+      }
+    }
+  });
+
+  // Allow local HTML slide iframes to close the viewer when Esc is pressed inside them
+  window.addEventListener("message", (event) => {
+    if (event.data && event.data.type === "close-slide-modal") {
+      closeViewer();
+    }
+  });
+
+  function renderPointButton(section, item, idx) {
+    const code = item.code || String.fromCharCode(97 + idx);
+    const numPrefix = String(Number(section.num) || section.num || "");
+    const id = item.id || `${numPrefix}${code}`;
+    const href = item.href || "#";
+
+    const attrs = [
+      `class="point-btn"`,
+      `data-id="${escapeHtml(id)}"`,
+      item.mode ? `data-mode="${escapeHtml(item.mode)}"` : "",
+      item.deck ? `data-deck="${escapeHtml(item.deck)}"` : "",
+      item.badge ? `data-badge="${escapeHtml(item.badge)}"` : "",
+      item.start !== undefined ? `data-start="${escapeHtml(item.start)}"` : "",
+      item.end !== undefined ? `data-end="${escapeHtml(item.end)}"` : "",
+      `href="${escapeHtml(href)}"`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return `
+      <a ${attrs}>
+        <span class="point-left">
+          <span class="point-code">${escapeHtml(code)}</span>
+          <span class="point-label">${escapeHtml(item.label)}</span>
+        </span>
+        <span class="point-right"></span>
+      </a>
+    `;
+  }
+
+  function renderContent(data) {
+    if (data.pageTitle) {
+      document.title = data.pageTitle;
+    }
+
+    if (data.hero && heroEl) {
+      heroEl.innerHTML = `
+        ${data.hero.eyebrow ? `<div class="hero-eyebrow">${escapeHtml(data.hero.eyebrow)}</div>` : ""}
+        ${data.hero.title ? `<h1 class="hero-title">${escapeHtml(data.hero.title)}</h1>` : ""}
+        ${data.hero.subtitle ? `<p class="hero-subtitle">${escapeHtml(data.hero.subtitle)}</p>` : ""}
+      `;
+    }
+
+    const sections = Array.isArray(data.sections) ? data.sections : [];
+
+    if (navEl) {
+      navEl.innerHTML = sections
+        .map(
+          (sec, idx) => `
+          <a class="nav-pill ${idx === 0 ? "is-active" : ""}" href="#${escapeHtml(sec.id)}">
+            <span class="nav-pill-num">${escapeHtml(sec.num)}</span>${escapeHtml(sec.navLabel || sec.title)}
+          </a>
+        `
+        )
+        .join("");
+    }
+
+    if (mainEl) {
+      mainEl.innerHTML = sections
+        .map((sec) => {
+          const titleId = `${sec.id}-title`;
+          if (sec.type === "closing") {
+            return `
+              <section class="closing-card" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
+                <span class="closing-num">${escapeHtml(sec.num)}</span>
+                <h2 class="closing-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>
+                ${sec.meta ? `<p class="closing-meta">${escapeHtml(sec.meta)}</p>` : ""}
+                <a class="back-top-btn" href="#top">${escapeHtml(sec.backToTopLabel || "↑ 回到頁首")}</a>
+              </section>
+            `;
+          }
+
+          const items = Array.isArray(sec.items) ? sec.items : [];
+          const isSingle = sec.layout === "single" || (!sec.layout && items.length === 1);
+
+          return `
+            <section class="section-card" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
+              <div class="section-header">
+                <span class="section-num">${escapeHtml(sec.num)}</span>
+                <h2 class="section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>
+              </div>
+              <div class="points-grid ${isSingle ? "points-grid--single" : ""}">
+                ${items.map((item, idx) => renderPointButton(sec, item, idx)).join("")}
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+    }
+
+    if (data.footer && footerEl) {
+      footerEl.innerHTML = `
+        <span>${escapeHtml(data.footer.left)}</span>
+        <span class="footer-mono">${escapeHtml(data.footer.right)}</span>
+      `;
+    }
+  }
+
+  function wirePointButtons() {
+    const pointLinks = Array.from(document.querySelectorAll(".point-btn"));
+
+    pointLinks.forEach((link) => {
+      const mode = link.dataset.mode;
+      const href = (link.getAttribute("href") || "").trim();
+      const rightSlot = link.querySelector(".point-right");
+
+      if (mode === "deck") {
+        link.dataset.kind = "slide";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">簡報</span>${ICONS.slide}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (mode === "html-page") {
+        link.dataset.kind = "slide";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">互動頁</span>${ICONS.htmlPage}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (mode === "map") {
+        link.dataset.kind = "slide";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">地圖</span>${ICONS.map}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (mode === "youtube") {
+        link.dataset.kind = "slide";
+        const badge = link.dataset.badge || "影片";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${ICONS.youtube}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (mode === "image") {
+        link.dataset.kind = "slide";
+        const badge = link.dataset.badge || "圖片";
+        const icon = badge === "地圖" ? ICONS.map : ICONS.image;
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${icon}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (mode === "google-slides") {
+        link.dataset.kind = "slide";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">Slides</span>${ICONS.slide}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (href && href !== "#") {
+        link.dataset.kind = "external";
+        rightSlot.innerHTML = `<span class="point-badge">外連</span>${ICONS.external}`;
+        if (!link.hasAttribute("target")) {
+          link.setAttribute("target", "_blank");
+          link.setAttribute("rel", "noopener noreferrer");
+        }
+      } else {
+        link.dataset.kind = "placeholder";
+        link.classList.add("is-placeholder");
+        rightSlot.innerHTML = ICONS.external;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const label = link.querySelector(".point-label")?.textContent?.trim() || "此項目";
+          showToast(`「${label}」尚未設定連結或投影片`);
+        });
+      }
+    });
+
+    return pointLinks;
+  }
+
+  function handleInitialHash(pointLinks) {
+    const openMatch = location.hash.match(/^#open=([^&]+)$/);
+    if (openMatch) {
+      const targetId = decodeURIComponent(openMatch[1]);
+      const targetBtn = pointLinks.find((el) => el.dataset.id === targetId && el.dataset.mode);
+      if (targetBtn) {
+        openViewer(targetBtn, false);
+      }
+      return;
+    }
+
+    if (location.hash && location.hash !== "#top") {
+      const targetSection = document.getElementById(location.hash.slice(1));
+      if (targetSection) {
+        targetSection.scrollIntoView();
+      }
+    }
+  }
+
+  function initScrollSpy() {
+    const navPills = Array.from(document.querySelectorAll(".nav-pill"));
+    const sections = navPills
+      .map((pill) => document.querySelector(pill.getAttribute("href")))
+      .filter(Boolean);
+
+    function setActivePill(id) {
+      navPills.forEach((pill) => {
+        const isMatch = pill.getAttribute("href") === `#${id}`;
+        pill.classList.toggle("is-active", isMatch);
+        if (isMatch && navEl) {
+          const targetLeft = pill.offsetLeft - navEl.clientWidth / 2 + pill.clientWidth / 2;
+          navEl.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+        }
+      });
+    }
+
+    if ("IntersectionObserver" in window && sections.length) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            setActivePill(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-90px 0px -65% 0px", threshold: 0.05 }
+      );
+      sections.forEach((sec) => observer.observe(sec));
+    }
+  }
+
+  function renderLoadError(error) {
+    if (!mainEl) return;
+    const isFileProtocol = location.protocol === "file:";
+    mainEl.innerHTML = `
+      <div class="load-error">
+        <h2>無法載入大綱資料（content.json）</h2>
+        ${
+          isFileProtocol
+            ? `<p>瀏覽器在直接開啟本機檔案（<code>file://</code>）時會阻擋讀取 <code>content.json</code>。</p>
+               <p>請在資料夾中啟動本機伺服器，例如執行 <code>python3 -m http.server</code>，再透過 <code>http://localhost:8000</code> 開啟。</p>`
+            : `<p>讀取 <code>./content.json</code> 時發生錯誤：${escapeHtml(error.message || String(error))}</p>`
+        }
+      </div>
+    `;
+  }
+
+  async function init() {
+    try {
+      const res = await fetch("./content.json", { cache: "no-cache" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      renderContent(data);
+      const pointLinks = wirePointButtons();
+      handleInitialHash(pointLinks);
+      initScrollSpy();
+    } catch (err) {
+      console.error("Failed to load content.json:", err);
+      renderLoadError(err);
+    }
+  }
+
+  init();
+})();

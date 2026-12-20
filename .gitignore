@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Images
+images/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.heic
+*.bmp
+*.tiff
