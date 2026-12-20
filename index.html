@@ -32,15 +32,8 @@
   </nav>
 
   <!--
-    Page sections and items are driven by ./content.json.
-    Supported item modes:
-      - (omitted)       : External link (new tab) when href is set, otherwise placeholder
-      - "deck"          : Inline HTML mini-deck (defined in ./decks.js via "deck": "<key>")
-      - "html-page"     : Standalone local HTML page in overlay (e.g. "./slides/06a-workflow.html")
-      - "map"           : Embedded itinerary map (itimap) in 16:9 overlay
-      - "google-slides" : Embedded Google Slides (/edit, /pub, or /embed URL)
-      - "youtube"       : Embedded YouTube video (supports watch?v=, youtu.be, shorts, ?t=, start/end)
-      - "image"         : Zoomable full-page image / static map (optional "badge": "地圖")
+    Page sections and items are driven by ./content.yaml
+    (section nums, IDs, and item codes are auto-generated from list order).
   -->
   <main id="outline-main"></main>
 
@@ -82,7 +75,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./decks.js"></script>
+  <script src="./yaml.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

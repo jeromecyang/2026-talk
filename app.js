@@ -143,6 +143,7 @@
   const deckPrevBtn = document.getElementById("deck-prev");
   const deckNextBtn = document.getElementById("deck-next");
 
+  let talkDecks = {};
   let activeDeck = null;
   let activeSlideIdx = 0;
   let lastTriggerEl = null;
@@ -422,16 +423,11 @@
   }
 
   function renderGoogleSlidesTester(itemId, label) {
-    const exampleJson = JSON.stringify(
-      {
-        id: itemId || "2c",
-        label,
-        mode: "google-slides",
-        href: "https://docs.google.com/presentation/d/YOUR_SLIDE_ID/edit",
-      },
-      null,
-      2
-    );
+    const exampleYaml = [
+      `- label: ${label}`,
+      `  mode: google-slides`,
+      `  href: https://docs.google.com/presentation/d/YOUR_SLIDE_ID/edit`,
+    ].join("\n");
 
     stage.innerHTML = `
       <div class="gslides-setup">
@@ -450,7 +446,7 @@
           />
           <button class="gslides-submit" type="submit">預覽嵌入</button>
         </form>
-        <div class="gslides-code">${escapeHtml(exampleJson)}</div>
+        <div class="gslides-code">${escapeHtml(exampleYaml)}</div>
       </div>
     `;
 
@@ -488,7 +484,7 @@
 
     if (mode === "deck") {
       const deckKey = link.dataset.deck;
-      const deck = window.TALK_DECKS && window.TALK_DECKS[deckKey];
+      const deck = talkDecks[deckKey];
       if (!deck) {
         showToast(`找不到簡報資料：${deckKey}`);
         return;
@@ -625,20 +621,45 @@
     }
   });
 
-  function renderPointButton(section, item, idx) {
-    const code = item.code || String.fromCharCode(97 + idx);
-    const numPrefix = String(Number(section.num) || section.num || "");
-    const id = item.id || `${numPrefix}${code}`;
+  // Convert 0-based index to letter code: 0 -> "a", 25 -> "z", 26 -> "aa"
+  function indexToCode(idx) {
+    let n = idx;
+    let code = "";
+    do {
+      code = String.fromCharCode(97 + (n % 26)) + code;
+      n = Math.floor(n / 26) - 1;
+    } while (n >= 0);
+    return code;
+  }
+
+  function normalizeSections(rawSections) {
+    const list = Array.isArray(rawSections) ? rawSections : [];
+    return list.map((sec, secIdx) => {
+      const seqNum = secIdx + 1;
+      const num = sec.num != null && sec.num !== "" ? String(sec.num) : String(seqNum).padStart(2, "0");
+      const id = sec.id || `sec-${seqNum}`;
+      const rawItems = Array.isArray(sec.items) ? sec.items : [];
+      const items = rawItems.map((rawItem, itemIdx) => {
+        const item = typeof rawItem === "string" ? { label: rawItem } : rawItem || {};
+        const code = item.code != null && item.code !== "" ? String(item.code) : indexToCode(itemIdx);
+        const itemId = item.id || `${seqNum}${code}`;
+        return { ...item, code, id: itemId };
+      });
+      return { ...sec, id, num, items };
+    });
+  }
+
+  function renderPointButton(item) {
     const href = item.href || "#";
 
     const attrs = [
       `class="point-btn"`,
-      `data-id="${escapeHtml(id)}"`,
+      `data-id="${escapeHtml(item.id)}"`,
       item.mode ? `data-mode="${escapeHtml(item.mode)}"` : "",
       item.deck ? `data-deck="${escapeHtml(item.deck)}"` : "",
       item.badge ? `data-badge="${escapeHtml(item.badge)}"` : "",
-      item.start !== undefined ? `data-start="${escapeHtml(item.start)}"` : "",
-      item.end !== undefined ? `data-end="${escapeHtml(item.end)}"` : "",
+      item.start !== undefined && item.start !== null ? `data-start="${escapeHtml(item.start)}"` : "",
+      item.end !== undefined && item.end !== null ? `data-end="${escapeHtml(item.end)}"` : "",
       `href="${escapeHtml(href)}"`,
     ]
       .filter(Boolean)
@@ -647,7 +668,7 @@
     return `
       <a ${attrs}>
         <span class="point-left">
-          <span class="point-code">${escapeHtml(code)}</span>
+          <span class="point-code">${escapeHtml(item.code)}</span>
           <span class="point-label">${escapeHtml(item.label)}</span>
         </span>
         <span class="point-right"></span>
@@ -668,7 +689,7 @@
       `;
     }
 
-    const sections = Array.isArray(data.sections) ? data.sections : [];
+    const sections = normalizeSections(data.sections);
 
     if (navEl) {
       navEl.innerHTML = sections
@@ -697,8 +718,7 @@
             `;
           }
 
-          const items = Array.isArray(sec.items) ? sec.items : [];
-          const isSingle = sec.layout === "single" || (!sec.layout && items.length === 1);
+          const isSingle = sec.layout === "single" || (!sec.layout && sec.items.length === 1);
 
           return `
             <section class="section-card" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
@@ -707,7 +727,7 @@
                 <h2 class="section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>
               </div>
               <div class="points-grid ${isSingle ? "points-grid--single" : ""}">
-                ${items.map((item, idx) => renderPointButton(sec, item, idx)).join("")}
+                ${sec.items.map((item) => renderPointButton(item)).join("")}
               </div>
             </section>
           `;
@@ -855,30 +875,42 @@
     const isFileProtocol = location.protocol === "file:";
     mainEl.innerHTML = `
       <div class="load-error">
-        <h2>無法載入大綱資料（content.json）</h2>
+        <h2>無法載入大綱資料（content.yaml）</h2>
         ${
           isFileProtocol
-            ? `<p>瀏覽器在直接開啟本機檔案（<code>file://</code>）時會阻擋讀取 <code>content.json</code>。</p>
+            ? `<p>瀏覽器在直接開啟本機檔案（<code>file://</code>）時會阻擋讀取 <code>content.yaml</code>。</p>
                <p>請在資料夾中啟動本機伺服器，例如執行 <code>python3 -m http.server</code>，再透過 <code>http://localhost:8000</code> 開啟。</p>`
-            : `<p>讀取 <code>./content.json</code> 時發生錯誤：${escapeHtml(error.message || String(error))}</p>`
+            : `<p>讀取 <code>./content.yaml</code> 時發生錯誤：${escapeHtml(error.message || String(error))}</p>`
         }
       </div>
     `;
   }
 
+  async function loadYaml(url) {
+    const res = await fetch(url, { cache: "no-cache" });
+    if (!res.ok) {
+      throw new Error(`${url}: HTTP ${res.status}`);
+    }
+    const text = await res.text();
+    return window.YAML.parse(text);
+  }
+
   async function init() {
     try {
-      const res = await fetch("./content.json", { cache: "no-cache" });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      const [contentData, decksData] = await Promise.all([
+        loadYaml("./content.yaml"),
+        loadYaml("./decks.yaml"),
+      ]);
+      if (!contentData || typeof contentData !== "object") {
+        throw new Error("content.yaml 解析結果為空");
       }
-      const data = await res.json();
-      renderContent(data);
+      talkDecks = decksData && typeof decksData === "object" ? decksData : {};
+      renderContent(contentData);
       const pointLinks = wirePointButtons();
       handleInitialHash(pointLinks);
       initScrollSpy();
     } catch (err) {
-      console.error("Failed to load content.json:", err);
+      console.error("Failed to load YAML data:", err);
       renderLoadError(err);
     }
   }
