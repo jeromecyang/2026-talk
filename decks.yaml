@@ -11,38 +11,77 @@
 #   - bullets : layout, kicker?, title, items: [{ heading, body }], footer?
 #   - cards   : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition? }]
 #   - quote   : layout, kicker?, quote, attribution?
-#   - split   : layout, kicker?, title, body, image, caption?
-#   - image   : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?
+#   - split    : layout, kicker?, title, body, image, caption?
+#   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?
+#   - timeline : layout, kicker?, title, legend?: { highlight, regular }, events: [{ month, date, title, detail?, highlight? }]
+#   - workflow : layout, kicker?, title, rowSplit?, steps: [{ title, icon?: pen|mic|wave|upload|globe|mail|sparkle }]
 
 1a-2026-review:
-  title: 主廚的2026年
+  title: 我的2026年
   slides:
-    - layout: cover
-      kicker: 01-a · 2026 年度回顧
-      title: |-
-        休息之後，
-        重新找回出發的節奏
-      subtitle: 從上次聽友小聚到今天之間，發生了哪些事？
-      note: 方向鍵 ← → 換頁 · F 全螢幕 · Esc 返回大綱
-
-    - layout: cards
-      kicker: 2026 關鍵片段
-      title: 這一年走過的三條主線
-      cards:
-        - tag: MAR · INDIA
-          title: 北印度與旁遮普
-          body: 色彩節現場、恆河文明脈絡、走進五河之地阿姆利則。
-        - tag: JUL & NOV · EUROPE
-          title: 蘇格蘭高地與歐陸渡輪
-          body: 天空島、英荷跨海夜渡輪、阿姆斯特丹到慕尼黑臥鋪列車。
-        - tag: OCT · ANDES
+    - layout: timeline
+      kicker: 2026 年度回顧
+      title: 我的 2026 年度時間軸
+      legend:
+        highlight: 跨洲旅行
+        regular: 北美與家人行程
+      events:
+        - month: 2.5
+          date: 2月中
+          title: 約書亞樹與棕櫚泉
+        - month: 2.9
+          date: 2月底
+          title: 夏威夷茂宜島
+        - month: 3.2
+          date: 3月初
+          title: 印度
+          highlight: true
+        - month: 6.5
+          date: 6月
+          title: 家人相聚
+        - month: 7.2
+          date: 7月初
+          title: 大峽谷
+        - month: 7.85
+          date: 7月底
+          title: 蘇格蘭高地
+          highlight: true
+        - month: 8.5
+          date: 8月
+          title: 黃石公園、太平洋西北（家庭旅行）
+        - month: 10.15
+          date: 10月初
+          title: 加拿大維多利亞
+        - month: 10.85
+          date: 10月底
           title: 玻利維亞與智利
-          body: 從拉巴斯纜車、波托西銀礦山城，一路穿越烏尤尼鹽沼與安地斯高原。
+          highlight: true
+        - month: 11.2
+          date: 11月初
+          title: 英格蘭 → 荷蘭 → 德國
+          highlight: true
 
-    - layout: quote
-      kicker: 今年的小小體悟
-      quote: 「暫停不是離開，而是為了把接下來想說的故事，說得更從容。」
-      attribution: 旅行熱炒店 · 2026/2027 講座與聽友小聚
+golden-triangle:
+  title: 什麼是印度金三角？
+  slides:
+    - layout: cards
+      title: 什麼是印度金三角？
+      cards:
+        - image: "./images/delhi-impression.jpg"
+          imagePosition: center top
+          tag: 印度首都・古今交會
+          title: 德里 DELHI
+          body: 印度首都與國際門戶，融合舊德里蒙兀兒古城與英屬新德里。必訪紅堡、胡馬雍陵、古達明納塔、賈瑪清真寺與印度門。
+        - image: "./images/agra-impression.jpg"
+          imagePosition: center top
+          tag: 蒙兀兒帝國故都
+          title: 阿格拉 AGRA
+          body: 坐落於亞穆納河畔，曾是蒙兀兒帝國核心。以世界奇景「泰姬瑪哈陵」聞名於世，周邊還有宏偉的阿格拉堡與勝利之城法泰赫普爾西克里。
+        - image: "./images/jaipur-impression.jpg"
+          imagePosition: center top
+          tag: 粉紅之城・拉賈斯坦
+          title: 齋浦爾 JAIPUR
+          body: 因舊城建築漆成赤陶粉色而得名，充滿拉賈斯坦王室風華。代表景點包括風之宮殿、山城琥珀堡、城市宮殿與簡塔曼塔古天文台。
 
 2b-trimurti:
   title: Holi 的印度教起源
@@ -98,6 +137,28 @@
     - layout: image
       title: Holi 名稱的由來：普拉赫拉達 (Prahlada) 與霍麗卡 (Holika)
       image: https://www.hinduamerican.org/wp-content/uploads/2026/02/Prahlada-Holika-story-image-ai-2.webp
+
+6a-workflow:
+  title: 節目製作流程圖
+  slides:
+    - layout: workflow
+      kicker: 06-a · 節目製作幕後大揭秘
+      title: 節目製作流程圖
+      steps:
+        - title: 企劃與寫稿
+          icon: pen
+        - title: 錄音
+          icon: mic
+        - title: 修音與剪輯
+          icon: wave
+        - title: 上架系統
+          icon: upload
+        - title: 介紹新網站
+          icon: globe
+        - title: 公關雜務
+          icon: mail
+        - title: 實驗性 AI 功能
+          icon: sparkle
 
     # - layout: bullets
     #   kicker: 旅行現場怎麼辨認？

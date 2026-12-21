@@ -9,9 +9,10 @@
 #        - Holi 現場實況
 #   2. 物件（連結、簡報、地圖、影片、圖片等）：
 #        - label: 路線總覽
-#          mode: map            # deck | html-page | map | google-slides | youtube | image（不填則為外連）
+#          mode: map            # deck | album | html-page | map | google-slides | youtube | image（不填則為外連）
 #          href: https://...    # 網址或本機路徑
 #          deck: 1a-2026-review # mode 為 deck 時對應 decks.yaml 中的 key
+#          folder: ./images/holi # mode 為 album 時搭配 prefix / count（或直接寫 photos 清單）
 #          badge: 地圖          # 選填，自訂右側標籤文字
 #          start: 27            # 選填，YouTube 開始秒數
 #          end: 120             # 選填，YouTube 結束秒數
@@ -31,7 +32,7 @@ sections:
   - navLabel: 2026年度回顧
     title: 2026年度回顧：從上次到這次之間，發生了哪些事？
     items:
-      - label: 主廚的2026年
+      - label: 我的 2026 年度時間軸
         mode: deck
         deck: 1a-2026-review
 
@@ -40,10 +41,23 @@ sections:
       - label: 路線總覽
         mode: map
         href: https://jeromecyang.github.io/itimap/2026-india/
-      - label: Holi 的印度教起源
+      - label: 什麼是印度金三角？
+        mode: deck
+        deck: golden-triangle
+      - label: 印度教與 Holi 的起源
         mode: deck
         deck: 2b-trimurti
-      - Holi 現場實況
+      - label: 馬圖拉/溫達文 Holi 現場實況
+        mode: album
+        folder: ./images/holi
+        prefix: holi-
+        count: 10
+      - label: 我的印度舞蹈啟蒙
+        mode: image
+        href: ./images/my-indian-dance.jpg
+      - label: 印度舞蹈現場實況
+        mode: youtube
+        href: https://www.youtube.com/watch?v=bD74Q3AzU7A
       - label: Tunak Tunak Tun by Daler Mehndi (1998)，俗稱印度F4
         mode: youtube
         href: https://www.youtube.com/watch?v=92ydUdqWE1g&t=27s
@@ -57,7 +71,6 @@ sections:
         mode: image
         badge: 地圖
         href: ./images/punjab-five-rivers.jpg
-      - 邦格拉音樂與舞蹈
       - 阿姆利則旅行現場
 
   - title: 玻利維亞與智利
@@ -87,17 +100,18 @@ sections:
       - 東印度公司從這裡出發
       - 從阿姆斯特丹搭臥鋪火車到慕尼黑
 
-  - navLabel: 地圖製作教學
-    title: 地圖製作教學：如何正確使用 AI 製作地圖（最低限度版）
+  - navLabel: 地圖製作示範
+    title: 地圖製作示範：如何正確使用 AI 製作地圖（最低限度版）
     items:
       - 用 AI 做地圖，錯了嗎？
+      - 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過
 
   - navLabel: 節目製作幕後
     title: 節目製作幕後大揭秘
     items:
       - label: 製作流程圖
-        mode: html-page
-        href: ./slides/06a-workflow.html
+        mode: deck
+        deck: 6a-workflow
 
   - navLabel: 天南地北亂聊
     title: 天南地北亂聊時間

@@ -61,12 +61,12 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 18px;
-      padding: 40px 36px;
+      padding: 44px 36px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
       box-shadow: 0 8px 28px rgba(26, 25, 24, 0.05);
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
@@ -89,15 +89,9 @@
       margin: 0;
       font-family: "Noto Serif TC", serif;
       font-size: clamp(22px, 3.2vw, 34px);
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--ink);
       max-width: 28ch;
-    }
-
-    .q-from {
-      margin: 0;
-      font-size: 15px;
-      color: var(--ink-muted);
     }
 
     .controls {
@@ -122,8 +116,9 @@
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
-    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-secondary {
       appearance: none;
@@ -138,10 +133,12 @@
       cursor: pointer;
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: var(--accent);
       color: var(--accent);
     }
+
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .status {
       font-family: "IBM Plex Mono", monospace;
@@ -155,57 +152,51 @@
     <div class="kicker">07-a · 天南地北亂聊時間</div>
 
     <div class="card" id="card">
-      <span class="q-meta" id="q-meta">準備就緒</span>
-      <p class="q-text" id="q-text">按下「抽一題」或空白鍵，隨機抽出聽眾提問！</p>
-      <p class="q-from" id="q-from">可在 slides/07a-qa-picker.html 中替換成現場收集的問題清單</p>
+      <span class="q-meta" id="q-meta">載入中</span>
+      <p class="q-text" id="q-text">正在讀取題庫…</p>
     </div>
 
     <div class="controls">
-      <button class="btn-primary" id="draw-btn">抽一題（Space）</button>
-      <button class="btn-secondary" id="reset-btn">重設題庫</button>
+      <button class="btn-primary" id="draw-btn" disabled>抽一題（Space）</button>
+      <button class="btn-secondary" id="reset-btn" disabled>重設題庫</button>
     </div>
 
     <div class="status" id="status"></div>
   </div>
 
+  <script src="../yaml.js"></script>
   <script>
-    // 把這裡替換成你從報名表單收集的聽眾問題
-    const QUESTIONS = [
-      { from: "範例聽友 A", text: "這幾年旅行這麼多地方，有沒有哪個瞬間讓你覺得『還好我有出發』？" },
-      { from: "範例聽友 B", text: "在規劃像玻利維亞、北印度這種交通比較複雜的路線時，你通常怎麼抓緩衝時間？" },
-      { from: "範例聽友 C", text: "做節目跟單純自己去玩，看世界的方式有什麼不一樣？" },
-      { from: "範例聽友 D", text: "今年最念念不忘的一道當地料理是什麼？" },
-      { from: "範例聽友 E", text: "2027 年最想去、但目前還沒排進行程表的夢想清單是哪裡？" },
-    ];
-
-    let remaining = [...QUESTIONS];
+    let questions = [];
+    let remaining = [];
     let drawnCount = 0;
+    let isRolling = false;
 
     const cardEl = document.getElementById("card");
     const metaEl = document.getElementById("q-meta");
     const textEl = document.getElementById("q-text");
-    const fromEl = document.getElementById("q-from");
     const statusEl = document.getElementById("status");
     const drawBtn = document.getElementById("draw-btn");
     const resetBtn = document.getElementById("reset-btn");
 
     function updateStatus() {
-      statusEl.textContent = `已抽出 ${drawnCount} / ${QUESTIONS.length} 題 · 剩餘 ${remaining.length} 題`;
+      statusEl.textContent = `已抽出 ${drawnCount} / ${questions.length} 題 · 剩餘 ${remaining.length} 題`;
     }
 
     function drawQuestion() {
+      if (isRolling || questions.length === 0) return;
+
       if (remaining.length === 0) {
         metaEl.textContent = "全部抽完啦";
         textEl.textContent = "題庫中的所有問題都已經抽完，可以按「重設題庫」或開放現場舉手！";
-        fromEl.textContent = "";
         return;
       }
 
+      isRolling = true;
       cardEl.classList.add("is-rolling");
       let ticks = 0;
       const roll = setInterval(() => {
         const preview = remaining[Math.floor(Math.random() * remaining.length)];
-        textEl.textContent = preview.text;
+        textEl.textContent = preview;
         ticks++;
         if (ticks >= 8) {
           clearInterval(roll);
@@ -213,20 +204,20 @@
           const picked = remaining.splice(pickIdx, 1)[0];
           drawnCount++;
           metaEl.textContent = `Q${String(drawnCount).padStart(2, "0")}`;
-          textEl.textContent = picked.text;
-          fromEl.textContent = `提問者：${picked.from}`;
+          textEl.textContent = picked;
           cardEl.classList.remove("is-rolling");
+          isRolling = false;
           updateStatus();
         }
       }, 55);
     }
 
     function resetPool() {
-      remaining = [...QUESTIONS];
+      if (isRolling || questions.length === 0) return;
+      remaining = [...questions];
       drawnCount = 0;
       metaEl.textContent = "準備就緒";
       textEl.textContent = "按下「抽一題」或空白鍵，隨機抽出聽眾提問！";
-      fromEl.textContent = "可在 slides/07a-qa-picker.html 中替換成現場收集的問題清單";
       updateStatus();
     }
 
@@ -241,7 +232,37 @@
       }
     });
 
-    updateStatus();
+    async function init() {
+      try {
+        const res = await fetch("../questions.yaml", { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = window.YAML.parse(await res.text());
+        if (!Array.isArray(parsed)) {
+          throw new Error("questions.yaml 應為問題字串清單");
+        }
+        questions = parsed
+          .map((item) => (typeof item === "string" ? item.trim() : String(item || "").trim()))
+          .filter(Boolean);
+
+        if (questions.length === 0) {
+          metaEl.textContent = "題庫為空";
+          textEl.textContent = "請在 questions.yaml 中新增問題清單。";
+          statusEl.textContent = "0 題";
+          return;
+        }
+
+        drawBtn.disabled = false;
+        resetBtn.disabled = false;
+        resetPool();
+      } catch (err) {
+        console.error("Failed to load questions.yaml:", err);
+        metaEl.textContent = "載入失敗";
+        textEl.textContent = "無法讀取 questions.yaml，請確認已透過本機伺服器開啟頁面。";
+        statusEl.textContent = err.message || "";
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>

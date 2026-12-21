@@ -27,6 +27,12 @@
       <circle cx="7.2" cy="7.8" r="1.25" fill="currentColor"/>
       <path d="M3.5 14L7.8 10.2L10.8 12.8L13.5 10.4L16.5 13.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
+    album: `<svg class="point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="4.5" y="5" width="12.75" height="11" rx="2" stroke="currentColor" stroke-width="1.55"/>
+      <path d="M2.75 13.25V4.75C2.75 3.65 3.65 2.75 4.75 2.75H14.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="8.4" cy="8.7" r="1.1" fill="currentColor"/>
+      <path d="M5.2 14L8.6 10.9L11.2 13.1L13.6 11L16.5 13.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
   };
 
   const heroEl = document.getElementById("hero");
@@ -143,9 +149,49 @@
   const deckPrevBtn = document.getElementById("deck-prev");
   const deckNextBtn = document.getElementById("deck-next");
 
+  const WORKFLOW_ICONS = {
+    pen: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+    </svg>`,
+    mic: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="11" rx="3"/>
+      <path d="M5 10a7 7 0 0 0 14 0"/>
+      <path d="M12 17v4M8 21h8"/>
+    </svg>`,
+    wave: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 12h2M6 8v8M10 4v16M14 9v6M18 6v12M22 12h-2"/>
+    </svg>`,
+    upload: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 16V4m0 0-4 4m4-4 4 4"/>
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+    </svg>`,
+    globe: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
+    </svg>`,
+    mail: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </svg>`,
+    sparkle: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/>
+      <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>
+    </svg>`,
+    default: `<svg class="deck-wf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"/>
+      <path d="M12 8v4l2.5 2.5"/>
+    </svg>`,
+  };
+
   let talkDecks = {};
+  let itemConfigMap = new Map();
   let activeDeck = null;
   let activeSlideIdx = 0;
+  let activeWorkflowStep = -1;
+  let activeAlbum = null;
+  let activeAlbumIdx = 0;
+  let activeAlbumGrid = false;
   let lastTriggerEl = null;
 
   function renderDeckSlide() {
@@ -262,9 +308,257 @@
           ${slide.caption ? `<div class="deck-image-caption">${escapeHtml(slide.caption)}</div>` : ""}
         </div>
       `;
+    } else if (slide.layout === "timeline") {
+      const rawEvents = Array.isArray(slide.events) ? slide.events : [];
+      const total = Math.max(rawEvents.length, 1);
+
+      // Spread bubble center X positions (%) so same-side callouts never overlap while staying close to their true date dot
+      function spreadPositions(targets, minGap, minPos, maxPos) {
+        if (!targets.length) return [];
+        const pos = targets.map((x) => Math.min(maxPos, Math.max(minPos, x)));
+
+        for (let iter = 0; iter < 30; iter++) {
+          for (let i = 1; i < pos.length; i++) {
+            const diff = pos[i] - pos[i - 1];
+            if (diff < minGap) {
+              const push = (minGap - diff) / 2;
+              pos[i - 1] -= push;
+              pos[i] += push;
+            }
+          }
+          // Enforce left bound then sweep right
+          pos[0] = Math.max(minPos, pos[0]);
+          for (let i = 1; i < pos.length; i++) {
+            if (pos[i] - pos[i - 1] < minGap) {
+              pos[i] = pos[i - 1] + minGap;
+            }
+          }
+          // Enforce right bound then sweep left
+          pos[pos.length - 1] = Math.min(maxPos, pos[pos.length - 1]);
+          for (let i = pos.length - 2; i >= 0; i--) {
+            if (pos[i + 1] - pos[i] < minGap) {
+              pos[i] = pos[i + 1] - minGap;
+            }
+          }
+          pos[0] = Math.max(minPos, pos[0]);
+        }
+        return pos;
+      }
+
+      const positioned = rawEvents.map((ev, idx) => {
+        const monthVal =
+          typeof ev.month === "number" && !Number.isNaN(ev.month)
+            ? ev.month
+            : 1 + ((idx + 0.5) / total) * 12;
+        const dotX = Math.min(99, Math.max(1, ((monthVal - 1) / 12) * 100));
+        const side = idx % 2 === 0 ? "top" : "bottom";
+        return { ...ev, idx, dotX, side };
+      });
+
+      const topItems = positioned.filter((e) => e.side === "top");
+      const bottomItems = positioned.filter((e) => e.side === "bottom");
+      const maxPerSide = Math.max(topItems.length, bottomItems.length, 1);
+      const bubbleW = Math.min(16.8, (100 - (maxPerSide - 1) * 1.4 - 1) / maxPerSide);
+      const minGap = bubbleW + 1.4;
+      const minPos = bubbleW / 2 + 0.4;
+      const maxPos = 100 - minPos;
+
+      const topXs = spreadPositions(topItems.map((e) => e.dotX), minGap, minPos, maxPos);
+      topItems.forEach((e, i) => {
+        e.boxX = topXs[i];
+      });
+      const bottomXs = spreadPositions(bottomItems.map((e) => e.dotX), minGap, minPos, maxPos);
+      bottomItems.forEach((e, i) => {
+        e.boxX = bottomXs[i];
+      });
+
+      const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
+
+      const legend = slide.legend || {};
+      const legendHtml =
+        legend.highlight || legend.regular
+          ? `<div class="deck-timeline-legend">
+               ${
+                 legend.highlight
+                   ? `<span class="deck-tl-legend-item">
+                        <span class="deck-tl-legend-dot deck-tl-legend-dot--highlight"></span>
+                        ${escapeHtml(legend.highlight)}
+                      </span>`
+                   : ""
+               }
+               ${
+                 legend.regular
+                   ? `<span class="deck-tl-legend-item">
+                        <span class="deck-tl-legend-dot"></span>
+                        ${escapeHtml(legend.regular)}
+                      </span>`
+                   : ""
+               }
+             </div>`
+          : "";
+
+      const svgPaths = positioned
+        .map((ev) => {
+          const x1 = (ev.boxX * 10).toFixed(1);
+          const x2 = (ev.dotX * 10).toFixed(1);
+          const y1 = ev.side === "top" ? 330 : 670;
+          const y2 = ev.side === "top" ? 460 : 540;
+          const midY = ev.side === "top" ? 395 : 605;
+          return `<path
+            class="deck-tl-leader ${ev.highlight ? "is-highlight" : ""}"
+            d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}"
+            vector-effect="non-scaling-stroke"
+          />`;
+        })
+        .join("");
+
+      const renderBubble = (ev) => `
+        <div
+          class="deck-tl-bubble-wrap deck-tl-bubble-wrap--${ev.side} ${ev.highlight ? "is-highlight" : ""}"
+          style="left: ${ev.boxX.toFixed(2)}%; width: ${bubbleW.toFixed(2)}%;"
+        >
+          <div class="deck-tl-bubble">
+            <span class="deck-tl-date">${ev.highlight ? "✈ " : ""}${escapeHtml(ev.date)}</span>
+            <h3 class="deck-tl-title">${escapeHtml(ev.title)}</h3>
+            ${ev.detail ? `<p class="deck-tl-detail">${escapeHtml(ev.detail)}</p>` : ""}
+          </div>
+        </div>
+      `;
+
+      const dotsHtml = positioned
+        .map(
+          (ev) => `
+          <span
+            class="deck-tl-dot deck-tl-dot--${ev.side} ${ev.highlight ? "is-highlight" : ""}"
+            style="left: ${ev.dotX.toFixed(2)}%;"
+            aria-hidden="true"
+          ></span>
+        `
+        )
+        .join("");
+
+      const mobileListHtml = positioned
+        .map(
+          (ev) => `
+          <div class="deck-tl-m-item ${ev.highlight ? "is-highlight" : ""}">
+            <span class="deck-tl-m-dot" aria-hidden="true"></span>
+            <div class="deck-tl-bubble">
+              <span class="deck-tl-date">${ev.highlight ? "✈ " : ""}${escapeHtml(ev.date)}</span>
+              <h3 class="deck-tl-title">${escapeHtml(ev.title)}</h3>
+              ${ev.detail ? `<p class="deck-tl-detail">${escapeHtml(ev.detail)}</p>` : ""}
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      html = `
+        <div class="deck-canvas deck-canvas--timeline">
+          <div class="deck-timeline-header">
+            <div>
+              ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+              ${slide.title ? `<h2 class="deck-heading">${escapeHtml(slide.title)}</h2>` : ""}
+            </div>
+            ${legendHtml}
+          </div>
+
+          <div class="deck-tl-stage">
+            <svg class="deck-tl-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              ${svgPaths}
+            </svg>
+
+            <div class="deck-tl-layer deck-tl-layer--top">
+              ${topItems.map(renderBubble).join("")}
+            </div>
+
+            <div class="deck-tl-axis" role="list" aria-label="1月至12月時間軸">
+              ${months.map((m) => `<span class="deck-tl-month" role="listitem">${m}</span>`).join("")}
+            </div>
+
+            ${dotsHtml}
+
+            <div class="deck-tl-layer deck-tl-layer--bottom">
+              ${bottomItems.map(renderBubble).join("")}
+            </div>
+          </div>
+
+          <div class="deck-tl-mobile">${mobileListHtml}</div>
+        </div>
+      `;
+    } else if (slide.layout === "workflow") {
+      const rawSteps = Array.isArray(slide.steps) ? slide.steps : [];
+      const steps = rawSteps.map((raw, idx) => {
+        const s = typeof raw === "string" ? { title: raw } : raw || {};
+        const num = s.num != null && s.num !== "" ? String(s.num) : String(idx + 1).padStart(2, "0");
+        const iconSvg = WORKFLOW_ICONS[s.icon] || WORKFLOW_ICONS.default;
+        return { ...s, num, iconSvg, idx };
+      });
+
+      const splitAt =
+        slide.rowSplit != null
+          ? Number(slide.rowSplit)
+          : steps.length > 4
+          ? Math.ceil(steps.length / 2)
+          : steps.length;
+
+      const row1 = steps.slice(0, splitAt);
+      const row2 = steps.slice(splitAt);
+      const arrowSvg = `<span class="deck-wf-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m0 0-4.5-4.5M16 10l-4.5 4.5"/></svg></span>`;
+      const downSvg = `<div class="deck-wf-divider" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12m0 0-4.5-4.5M10 16l4.5-4.5"/></svg></div>`;
+
+      const renderWfRow = (row) => `
+        <div class="deck-wf-row">
+          ${row
+            .map(
+              (step, pos) => `
+              <div class="deck-wf-item">
+                <button
+                  class="deck-wf-step ${step.idx === activeWorkflowStep ? "is-active" : ""}"
+                  type="button"
+                  data-wf-idx="${step.idx}"
+                  aria-pressed="${step.idx === activeWorkflowStep ? "true" : "false"}"
+                >
+                  <span class="deck-wf-num">${escapeHtml(step.num)}</span>
+                  <span class="deck-wf-icon-wrap">${step.iconSvg}</span>
+                  <div class="deck-wf-title">${escapeHtml(step.title)}</div>
+                </button>
+                ${pos < row.length - 1 ? arrowSvg : ""}
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      `;
+
+      html = `
+        <div class="deck-canvas deck-canvas--workflow">
+          <div class="deck-wf-header">
+            ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+            ${slide.title ? `<h2 class="deck-heading">${escapeHtml(slide.title)}</h2>` : ""}
+          </div>
+          <div class="deck-wf-wrap ${activeWorkflowStep !== -1 ? "has-focus" : ""}">
+            ${renderWfRow(row1)}
+            ${row2.length ? downSvg + renderWfRow(row2) : ""}
+          </div>
+          <div class="deck-wf-hint">
+            <span>點選卡片或按 1–${steps.length} 聚焦單一步驟</span>
+            <span>按 A 或 0 顯示全部</span>
+          </div>
+        </div>
+      `;
     }
 
     stage.innerHTML = html;
+
+    if (slide.layout === "workflow") {
+      stage.querySelectorAll(".deck-wf-step").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const clicked = Number(btn.dataset.wfIdx);
+          activeWorkflowStep = activeWorkflowStep === clicked ? -1 : clicked;
+          renderDeckSlide();
+        });
+      });
+    }
     deckCounter.textContent = `${activeSlideIdx + 1} / ${slides.length}`;
     deckPrevBtn.disabled = activeSlideIdx === 0;
     deckNextBtn.disabled = activeSlideIdx === slides.length - 1;
@@ -287,9 +581,183 @@
     deckDots.querySelectorAll(".deck-dot").forEach((dot) => {
       dot.addEventListener("click", () => {
         activeSlideIdx = Number(dot.dataset.slide);
+        activeWorkflowStep = -1;
         renderDeckSlide();
       });
     });
+  }
+
+  function resolveAlbumPhotos(item) {
+    if (!item) return [];
+    if (Array.isArray(item.photos) && item.photos.length) {
+      return item.photos.map((p, idx) =>
+        typeof p === "string"
+          ? { src: p, caption: "", index: idx + 1 }
+          : { src: p.src || p.image || "", caption: p.caption || "", index: idx + 1 }
+      ).filter((p) => p.src);
+    }
+    const count = Number(item.count || 0);
+    if (item.folder && count > 0) {
+      const folder = String(item.folder).replace(/\/+$/, "");
+      const prefix = item.prefix != null ? String(item.prefix) : "";
+      const ext = String(item.ext || "jpg").replace(/^\./, "");
+      const pad = item.pad != null ? Number(item.pad) : 2;
+      const captions = Array.isArray(item.captions) ? item.captions : [];
+      return Array.from({ length: count }, (_, idx) => {
+        const numStr = String(idx + 1).padStart(pad, "0");
+        return {
+          src: `${folder}/${prefix}${numStr}.${ext}`,
+          caption: captions[idx] || "",
+          index: idx + 1,
+        };
+      });
+    }
+    return [];
+  }
+
+  function renderAlbumView() {
+    if (!activeAlbum || !activeAlbum.photos.length) return;
+    const photos = activeAlbum.photos;
+    const current = photos[activeAlbumIdx];
+    const total = photos.length;
+
+    openTabBtn.href = current.src;
+    openTabBtn.hidden = false;
+
+    // Preload adjacent photos for instant navigation
+    [activeAlbumIdx - 1, activeAlbumIdx + 1].forEach((nIdx) => {
+      if (nIdx >= 0 && nIdx < total) {
+        const img = new Image();
+        img.src = photos[nIdx].src;
+      }
+    });
+
+    if (activeAlbumGrid) {
+      stage.innerHTML = `
+        <div class="album-viewer album-viewer--grid">
+          <div class="album-topbar">
+            <span class="album-pill">共 ${total} 張照片</span>
+            <button class="album-toggle-btn" id="album-toggle-grid" type="button">返回單張檢視 (G)</button>
+          </div>
+          <div class="album-grid">
+            ${photos
+              .map(
+                (p, idx) => `
+                <button
+                  class="album-grid-tile ${idx === activeAlbumIdx ? "is-active" : ""}"
+                  type="button"
+                  data-photo="${idx}"
+                  aria-label="第 ${idx + 1} 張照片"
+                >
+                  <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.caption || `${activeAlbum.label} #${idx + 1}`)}" loading="lazy" />
+                  <span class="album-grid-num">${String(idx + 1).padStart(2, "0")}</span>
+                </button>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("album-toggle-grid")?.addEventListener("click", () => {
+        activeAlbumGrid = false;
+        renderAlbumView();
+      });
+
+      stage.querySelectorAll(".album-grid-tile").forEach((tile) => {
+        tile.addEventListener("click", () => {
+          activeAlbumIdx = Number(tile.dataset.photo);
+          activeAlbumGrid = false;
+          renderAlbumView();
+        });
+      });
+      return;
+    }
+
+    stage.innerHTML = `
+      <div class="album-viewer">
+        <div class="album-main">
+          <div class="album-topbar">
+            <span class="album-pill">${activeAlbumIdx + 1} / ${total}</span>
+            <button class="album-toggle-btn" id="album-toggle-grid" type="button">總覽網格 (G)</button>
+          </div>
+
+          <button
+            class="album-arrow album-arrow--prev"
+            id="album-prev"
+            type="button"
+            aria-label="上一張"
+            ${activeAlbumIdx === 0 ? "disabled" : ""}
+          >‹</button>
+
+          <img
+            class="album-photo"
+            id="album-photo"
+            src="${escapeHtml(current.src)}"
+            alt="${escapeHtml(current.caption || `${activeAlbum.label} ${activeAlbumIdx + 1} / ${total}`)}"
+          />
+
+          <button
+            class="album-arrow album-arrow--next"
+            id="album-next"
+            type="button"
+            aria-label="下一張"
+            ${activeAlbumIdx === total - 1 ? "disabled" : ""}
+          >›</button>
+
+          ${current.caption ? `<div class="album-caption">${escapeHtml(current.caption)}</div>` : ""}
+        </div>
+
+        <div class="album-strip" id="album-strip" role="listbox" aria-label="相簿縮圖">
+          ${photos
+            .map(
+              (p, idx) => `
+              <button
+                class="album-thumb ${idx === activeAlbumIdx ? "is-active" : ""}"
+                type="button"
+                data-photo="${idx}"
+                aria-label="第 ${idx + 1} 張"
+                aria-selected="${idx === activeAlbumIdx ? "true" : "false"}"
+              >
+                <img src="${escapeHtml(p.src)}" alt="" loading="lazy" />
+                <span class="album-thumb-num">${String(idx + 1).padStart(2, "0")}</span>
+              </button>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("album-toggle-grid")?.addEventListener("click", () => {
+      activeAlbumGrid = true;
+      renderAlbumView();
+    });
+
+    document.getElementById("album-prev")?.addEventListener("click", () => {
+      if (activeAlbumIdx > 0) {
+        activeAlbumIdx--;
+        renderAlbumView();
+      }
+    });
+
+    document.getElementById("album-next")?.addEventListener("click", () => {
+      if (activeAlbumIdx < total - 1) {
+        activeAlbumIdx++;
+        renderAlbumView();
+      }
+    });
+
+    const strip = document.getElementById("album-strip");
+    strip?.querySelectorAll(".album-thumb").forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        activeAlbumIdx = Number(thumb.dataset.photo);
+        renderAlbumView();
+      });
+    });
+
+    const activeThumb = strip?.querySelector(".album-thumb.is-active");
+    activeThumb?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }
 
   function renderZoomableImage(src, label) {
@@ -475,6 +943,10 @@
     lastTriggerEl = link;
     activeDeck = null;
     activeSlideIdx = 0;
+    activeWorkflowStep = -1;
+    activeAlbum = null;
+    activeAlbumIdx = 0;
+    activeAlbumGrid = false;
     deckBar.classList.remove("is-visible");
     openTabBtn.hidden = true;
     openTabBtn.textContent = "在新分頁開啟 ↗";
@@ -492,6 +964,17 @@
       activeDeck = deck;
       deckBar.classList.add("is-visible");
       renderDeckSlide();
+    } else if (mode === "album") {
+      const cfg = itemConfigMap.get(link.dataset.itemKey);
+      const photos = resolveAlbumPhotos(cfg);
+      if (!photos.length) {
+        showToast(`「${label}」尚未設定相簿照片`);
+        return;
+      }
+      activeAlbum = { label, photos };
+      activeAlbumIdx = 0;
+      activeAlbumGrid = false;
+      renderAlbumView();
     } else if (mode === "html-page" || mode === "map") {
       openTabBtn.href = href;
       openTabBtn.hidden = false;
@@ -551,6 +1034,8 @@
     document.body.classList.remove("modal-open");
     stage.innerHTML = "";
     activeDeck = null;
+    activeAlbum = null;
+    activeAlbumGrid = false;
     if (location.hash.startsWith("#open=")) {
       history.replaceState(null, "", location.pathname + location.search);
     }
@@ -576,6 +1061,7 @@
   deckPrevBtn.addEventListener("click", () => {
     if (activeDeck && activeSlideIdx > 0) {
       activeSlideIdx--;
+      activeWorkflowStep = -1;
       renderDeckSlide();
     }
   });
@@ -583,6 +1069,7 @@
   deckNextBtn.addEventListener("click", () => {
     if (activeDeck && activeSlideIdx < activeDeck.slides.length - 1) {
       activeSlideIdx++;
+      activeWorkflowStep = -1;
       renderDeckSlide();
     }
   });
@@ -599,17 +1086,56 @@
       closeViewer();
     } else if (e.key.toLowerCase() === "f") {
       toggleFullscreen();
-    } else if (activeDeck && (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown")) {
+    } else if (activeAlbum && e.key.toLowerCase() === "g") {
       e.preventDefault();
-      if (activeSlideIdx < activeDeck.slides.length - 1) {
-        activeSlideIdx++;
-        renderDeckSlide();
+      activeAlbumGrid = !activeAlbumGrid;
+      renderAlbumView();
+    } else if (activeAlbum && !activeAlbumGrid && (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown")) {
+      e.preventDefault();
+      if (activeAlbumIdx < activeAlbum.photos.length - 1) {
+        activeAlbumIdx++;
+        renderAlbumView();
       }
-    } else if (activeDeck && (e.key === "ArrowLeft" || e.key === "PageUp")) {
+    } else if (activeAlbum && !activeAlbumGrid && (e.key === "ArrowLeft" || e.key === "PageUp")) {
       e.preventDefault();
-      if (activeSlideIdx > 0) {
-        activeSlideIdx--;
+      if (activeAlbumIdx > 0) {
+        activeAlbumIdx--;
+        renderAlbumView();
+      }
+    } else if (activeDeck) {
+      const currentSlide = activeDeck.slides?.[activeSlideIdx];
+      const isWorkflow = currentSlide && currentSlide.layout === "workflow";
+      const wfLen = isWorkflow && Array.isArray(currentSlide.steps) ? currentSlide.steps.length : 0;
+
+      if (isWorkflow && (e.key === "0" || e.key.toLowerCase() === "a")) {
+        activeWorkflowStep = -1;
         renderDeckSlide();
+      } else if (isWorkflow && /^[1-9]$/.test(e.key)) {
+        const n = Number(e.key) - 1;
+        if (n < wfLen) {
+          activeWorkflowStep = n;
+          renderDeckSlide();
+        }
+      } else if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
+          activeWorkflowStep = activeWorkflowStep >= wfLen - 1 ? -1 : activeWorkflowStep + 1;
+          renderDeckSlide();
+        } else if (activeSlideIdx < activeDeck.slides.length - 1) {
+          activeSlideIdx++;
+          activeWorkflowStep = -1;
+          renderDeckSlide();
+        }
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
+          activeWorkflowStep = activeWorkflowStep <= -1 ? wfLen - 1 : activeWorkflowStep - 1;
+          renderDeckSlide();
+        } else if (activeSlideIdx > 0) {
+          activeSlideIdx--;
+          activeWorkflowStep = -1;
+          renderDeckSlide();
+        }
       }
     }
   });
@@ -649,11 +1175,13 @@
     });
   }
 
-  function renderPointButton(item) {
+  function renderPointButton(item, itemKey) {
     const href = item.href || "#";
+    itemConfigMap.set(itemKey, item);
 
     const attrs = [
       `class="point-btn"`,
+      `data-item-key="${escapeHtml(itemKey)}"`,
       `data-id="${escapeHtml(item.id)}"`,
       item.mode ? `data-mode="${escapeHtml(item.mode)}"` : "",
       item.deck ? `data-deck="${escapeHtml(item.deck)}"` : "",
@@ -677,6 +1205,7 @@
   }
 
   function renderContent(data) {
+    itemConfigMap = new Map();
     if (data.pageTitle) {
       document.title = data.pageTitle;
     }
@@ -727,7 +1256,7 @@
                 <h2 class="section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>
               </div>
               <div class="points-grid ${isSingle ? "points-grid--single" : ""}">
-                ${sec.items.map((item) => renderPointButton(item)).join("")}
+                ${sec.items.map((item, idx) => renderPointButton(item, `${sec.id}-${idx}`)).join("")}
               </div>
             </section>
           `;
@@ -754,6 +1283,14 @@
       if (mode === "deck") {
         link.dataset.kind = "slide";
         rightSlot.innerHTML = `<span class="point-badge point-badge--slide">簡報</span>${ICONS.slide}`;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openViewer(link);
+        });
+      } else if (mode === "album") {
+        link.dataset.kind = "slide";
+        const badge = link.dataset.badge || "相簿";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${ICONS.album}`;
         link.addEventListener("click", (e) => {
           e.preventDefault();
           openViewer(link);
