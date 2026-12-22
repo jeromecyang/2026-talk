@@ -171,3 +171,25 @@ golden-triangle:
     #     - heading: 接軌下一個主題
     #       body: 毗濕奴的第八化身「克利須拿（Krishna）」，正是北印度色彩節／侯麗節傳說的主角之一。
     #   footer: 下一點：2c 克利須拿與色彩節/侯麗節
+
+andes:
+  title: 安地斯文化簡介
+  slides:
+    - layout: cards
+      title: 安地斯傳統的三界世界觀
+      cards:
+        - image: "https://upload.wikimedia.org/wikipedia/commons/6/68/Pachacuteckoricancha.jpg"
+          tag: 主神：太陽 Inti
+          title: 上界 HANAN PACHA
+          body: 天空與神明居住的世界，涵蓋太陽、月亮與星辰，象徵神聖秩序與天界力量，代表聖獸為安地斯神鷹（Condor）。
+        - image: "https://www.chullostravelperu.com/wp-content/uploads/2025/11/APUS-DE-CUSCO.jpg"
+          tag: 主神：大地之母 Pachamama
+          title: 現世人間 KAY PACHA
+          body: 人類與萬物日常生息的世界，連結上界與地底暗界，人們透過祭祀維繫與大地的互惠平衡，代表聖獸為美洲獅（Puma）。
+        - image: "https://upload.wikimedia.org/wikipedia/commons/2/26/Diablo_pune%C3%B1o.jpg"
+          tag: 主神：蘇帕伊 Supay
+          title: 地底暗界 UKU PACHA
+          body: 位於地表之下的幽暗世界，是祖先靈魂、礦脈、泉源與未萌發生命的歸處，代表聖獸為巨蛇（Amaru）。
+    - layout: image
+      title: 印加帝國疆域與行政區劃
+      image: https://upload.wikimedia.org/wikipedia/commons/4/44/Inca_Empire_South_America.png

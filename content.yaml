@@ -38,6 +38,12 @@ sections:
 
   - title: 印度金三角與旁遮普
     items:
+      - label: 我的印度啟蒙
+        mode: image
+        href: ./images/my-indian-dance.jpg
+      - label: 2024年排燈節 Diwali 表演實況
+        mode: youtube
+        href: https://www.youtube.com/watch?v=bD74Q3AzU7A
       - label: 路線總覽
         mode: map
         href: https://jeromecyang.github.io/itimap/2026-india/
@@ -52,12 +58,6 @@ sections:
         folder: ./images/holi
         prefix: holi-
         count: 10
-      - label: 我的印度舞蹈啟蒙
-        mode: image
-        href: ./images/my-indian-dance.jpg
-      - label: 印度舞蹈現場實況
-        mode: youtube
-        href: https://www.youtube.com/watch?v=bD74Q3AzU7A
       - label: Tunak Tunak Tun by Daler Mehndi (1998)，俗稱印度F4
         mode: youtube
         href: https://www.youtube.com/watch?v=92ydUdqWE1g&t=27s
@@ -75,30 +75,27 @@ sections:
 
   - title: 玻利維亞與智利
     items:
-      - label: 路線總覽
-        mode: map
-        href: https://jeromecyang.github.io/itimap/2026-bolivia-chile/
       - label: 最有名的玻利維亞歌曲 Llorando Se Fue by Los Kjarkas (1981)
         mode: youtube
         href: https://www.youtube.com/watch?v=k69DmYvUPD8
-      - 安地斯文化的世界觀
-      - 印加帝國版圖
-      - 拉巴斯市容
-      - 波托西，曾經養活一整個西班牙帝國
-      - 三日遊，烏尤尼鹽沼只是前菜
+      - label: 路線總覽
+        mode: map
+        href: https://jeromecyang.github.io/itimap/2026-bolivia-chile/
+      - label: 安地斯文化簡介
+        mode: deck
+        deck: andes
+      - 從拉巴斯到波多西
+      - 南部三日遊，烏尤尼鹽沼只是前菜
       - 智利的鐵路巴士
 
   - title: 歐洲片段
     items:
       - 蘇格蘭高地路線總覽
-      - 英格蘭荷蘭德國路線總覽
       - label: 霍格華茲特快車場景
         href: https://en.wikipedia.org/wiki/Glenfinnan_Viaduct
-      - 搭船前往天空島
-      - 天空島上最溫馨的青年旅社
-      - 從英格蘭搭渡輪到荷蘭
-      - 東印度公司從這裡出發
-      - 從阿姆斯特丹搭臥鋪火車到慕尼黑
+      - 完全只靠大眾運輸玩蘇格蘭高地
+      - 英格蘭荷蘭德國路線總覽
+      - 從英格蘭搭渡輪到荷蘭，再搭臥鋪火車到慕尼黑
 
   - navLabel: 地圖製作示範
     title: 地圖製作示範：如何正確使用 AI 製作地圖（最低限度版）
