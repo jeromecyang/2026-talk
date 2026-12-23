@@ -7,11 +7,8 @@
 #      deck: 2b-trimurti
 #
 # Supported slide layouts:
-#   - cover   : layout, kicker?, title, subtitle?, note?
-#   - bullets : layout, kicker?, title, items: [{ heading, body }], footer?
-#   - cards   : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition? }]
-#   - quote   : layout, kicker?, quote, attribution?
-#   - split    : layout, kicker?, title, body, image, caption?
+#   - bullets  : layout, kicker?, title, items: [{ heading, body }], footer?
+#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition? }]
 #   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?
 #   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition? }], caption?, imageFit?, columns?
 #   - timeline : layout, kicker?, title, legend?: { highlight, regular }, events: [{ month, date, title, detail?, highlight? }]
@@ -87,12 +84,6 @@ golden-triangle:
 2b-trimurti:
   title: Holi 的印度教起源
   slides:
-    # - layout: cover
-    #   kicker: 02-b · 印度金三角與旁遮普
-    #   title: 三相神（Trimūrti）
-    #   subtitle: 創造、維持、毀滅與再生 — 理解印度神廟與節慶的鑰匙
-    #   note: HTML 簡報範例 · 可在 decks.yaml 中直接修改文字或加入圖片
-
     - layout: cards
       title: 三相神（Trimūrti）
       cards:
@@ -163,7 +154,7 @@ punjab:
   title: 旅行熱炒店是如何製作的？
   slides:
     - layout: workflow
-      kicker: 06-a · 節目製作幕後大揭秘
+      kicker: 節目製作幕後
       title: 旅行熱炒店是如何製作的？
       steps:
         - title: 企劃與寫稿
@@ -180,18 +171,6 @@ punjab:
           icon: mail
         - title: 實驗性 AI 功能
           icon: sparkle
-
-    # - layout: bullets
-    #   kicker: 旅行現場怎麼辨認？
-    #   title: 逛神廟時的三個小線索
-    #   items:
-    #     - heading: 看座騎（Vahana）
-    #       body: 神廟入口常見神獸雕像：公牛南迪（Nandi）代表濕婆廟，金翅鳥迦樓羅（Garuda）代表毗濕奴廟。
-    #     - heading: 看額頭印記（Tilaka）
-    #       body: 三條橫線多為濕婆派信徒；U 型或 V 型豎紋多為毗濕奴派信徒。
-    #     - heading: 接軌下一個主題
-    #       body: 毗濕奴的第八化身「克利須拿（Krishna）」，正是北印度色彩節／侯麗節傳說的主角之一。
-    #   footer: 下一點：2c 克利須拿與色彩節/侯麗節
 
 andes:
   title: 安地斯文化簡介
@@ -248,7 +227,7 @@ india-travel-tips:
   title: 印度自助旅行實用建議
   slides:
     - layout: bullets
-      kicker: 02-c · 印度自助旅行實用建議
+      kicker: 印度金三角與旁遮普
       title: 印度自助旅行實用建議
       items:
         - heading: 文化與禮儀
@@ -271,20 +250,16 @@ india-travel-tips:
     - layout: gallery
       title: 印度鐵路旅行實況
       images:
-        - image: "./images/indian-railway-1.jpg"
-          caption: 圖片一說明
-        - image: "./images/indian-railway-2.jpg"
-          caption: 圖片二說明
-        - image: "./images/indian-railway-3.jpg"
-          caption: 圖片三說明
-        - image: "./images/indian-railway-4.jpg"
-          caption: 圖片四說明
+        - ./images/indian-railway-1.jpg
+        - ./images/indian-railway-2.jpg
+        - ./images/indian-railway-3.jpg
+        - ./images/indian-railway-4.jpg
 
 bolivia-chile-travel-tips:
   title: 玻利維亞與智利旅行實用建議
   slides:
     - layout: bullets
-      kicker: 05-c · 玻利維亞與智利旅行實用建議
+      kicker: 玻利維亞與智利
       title: 玻利維亞與智利旅行實用建議
       items:
         - heading: 玻利維亞與智利的交通方式

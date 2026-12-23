@@ -107,33 +107,6 @@
     }
   }
 
-  // Normalize any Google Slides URL (/edit, /present, /pub, /embed) into an embeddable URL
-  function toGoogleSlidesEmbedUrl(rawUrl) {
-    const trimmed = (rawUrl || "").trim();
-    if (!trimmed || trimmed === "#") return "";
-
-    try {
-      const parsed = new URL(trimmed);
-      const hash = parsed.hash || "";
-
-      // Already a published /d/e/... link
-      const pubMatch = parsed.pathname.match(/\/presentation\/d\/e\/([^/]+)/);
-      if (pubMatch) {
-        return `https://docs.google.com/presentation/d/e/${pubMatch[1]}/embed?start=false&loop=false&delayms=3000${hash}`;
-      }
-
-      // Standard /presentation/d/<ID>/edit (or /present, /embed, /preview)
-      const stdMatch = parsed.pathname.match(/\/presentation\/d\/([^/]+)/);
-      if (stdMatch) {
-        return `https://docs.google.com/presentation/d/${stdMatch[1]}/embed?start=false&loop=false&delayms=3000${hash}`;
-      }
-
-      return trimmed;
-    } catch {
-      return "";
-    }
-  }
-
   // Modal state & elements
   const backdrop = document.getElementById("viewer-backdrop");
   const shell = document.getElementById("viewer-shell");
@@ -201,16 +174,7 @@
     const slide = slides[activeSlideIdx];
 
     let html = "";
-    if (slide.layout === "cover") {
-      html = `
-        <div class="deck-canvas">
-          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
-          <h2 class="deck-cover-title">${escapeHtml(slide.title)}</h2>
-          ${slide.subtitle ? `<p class="deck-cover-sub">${escapeHtml(slide.subtitle)}</p>` : ""}
-          ${slide.note ? `<div class="deck-cover-note">${escapeHtml(slide.note)}</div>` : ""}
-        </div>
-      `;
-    } else if (slide.layout === "cards") {
+    if (slide.layout === "cards") {
       const cards = slide.cards || [];
       const colsClass = cards.length === 2 ? " deck-cards--2" : "";
       html = `
@@ -261,32 +225,6 @@
               .join("")}
           </ul>
           ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}
-        </div>
-      `;
-    } else if (slide.layout === "quote") {
-      html = `
-        <div class="deck-canvas">
-          <div class="deck-quote-wrap">
-            ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
-            <blockquote class="deck-quote">${escapeHtml(slide.quote)}</blockquote>
-            ${slide.attribution ? `<div class="deck-attribution">— ${escapeHtml(slide.attribution)}</div>` : ""}
-          </div>
-        </div>
-      `;
-    } else if (slide.layout === "split") {
-      html = `
-        <div class="deck-canvas">
-          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
-          <div class="deck-split">
-            <div>
-              <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
-              <p class="deck-card-body" style="font-size: 16px;">${escapeHtml(slide.body)}</p>
-            </div>
-            <div>
-              <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.caption || slide.title)}" />
-              ${slide.caption ? `<div class="deck-caption">${escapeHtml(slide.caption)}</div>` : ""}
-            </div>
-          </div>
         </div>
       `;
     } else if (slide.layout === "image") {
@@ -1020,50 +958,6 @@
     });
   }
 
-  function renderGoogleSlidesTester(itemId, label) {
-    const exampleYaml = [
-      `- label: ${label}`,
-      `  mode: google-slides`,
-      `  href: https://docs.google.com/presentation/d/YOUR_SLIDE_ID/edit`,
-    ].join("\n");
-
-    stage.innerHTML = `
-      <div class="gslides-setup">
-        <div class="deck-kicker">Google Slides 嵌入預覽模式</div>
-        <h3>貼上 Google Slides 連結即可直接內嵌播放</h3>
-        <p>
-          在 Google Slides 點選「檔案 → 共用 → 發布到網路」（或確認簡報設為「知道連結的任何人均可檢視」），將網址貼到下方即可立刻預覽，支援跳轉至特定頁碼（<code>#slide=id.xxx</code>）。
-        </p>
-        <form class="gslides-form" id="gslides-test-form">
-          <input
-            class="gslides-input"
-            id="gslides-test-input"
-            type="url"
-            placeholder="https://docs.google.com/presentation/d/..."
-            required
-          />
-          <button class="gslides-submit" type="submit">預覽嵌入</button>
-        </form>
-        <div class="gslides-code">${escapeHtml(exampleYaml)}</div>
-      </div>
-    `;
-
-    const form = document.getElementById("gslides-test-form");
-    const input = document.getElementById("gslides-test-input");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const raw = input.value.trim();
-      const embedUrl = toGoogleSlidesEmbedUrl(raw);
-      if (!embedUrl) {
-        showToast("請輸入有效的 Google Slides 網址");
-        return;
-      }
-      openTabBtn.href = raw;
-      openTabBtn.hidden = false;
-      stage.innerHTML = `<iframe class="viewer-iframe" src="${escapeHtml(embedUrl)}" allowfullscreen></iframe>`;
-    });
-  }
-
   function openViewer(link, updateHash = true) {
     const mode = link.dataset.mode;
     const itemId = link.dataset.id || "";
@@ -1083,6 +977,7 @@
     openTabBtn.textContent = "在新分頁開啟 ↗";
 
     codeEl.textContent = itemId.toUpperCase() || "SLIDE";
+    codeEl.dataset.mode = link.dataset.colorMode || mode || "";
     titleEl.textContent = label;
 
     if (mode === "deck") {
@@ -1135,15 +1030,6 @@
         referrerpolicy="strict-origin-when-cross-origin"
         allowfullscreen
       ></iframe>`;
-    } else if (mode === "google-slides") {
-      const embedUrl = toGoogleSlidesEmbedUrl(href);
-      if (embedUrl) {
-        openTabBtn.href = href;
-        openTabBtn.hidden = false;
-        stage.innerHTML = `<iframe class="viewer-iframe" src="${escapeHtml(embedUrl)}" title="${escapeHtml(label)}" allowfullscreen></iframe>`;
-      } else {
-        renderGoogleSlidesTester(itemId, label);
-      }
     }
 
     backdrop.classList.add("is-open");
@@ -1369,7 +1255,7 @@
       navEl.innerHTML = sections
         .map(
           (sec, idx) => `
-          <a class="nav-pill ${idx === 0 ? "is-active" : ""}" href="#${escapeHtml(sec.id)}">
+          <a class="nav-pill ${idx === 0 ? "is-active" : ""}" data-sec="${sec.type === "closing" ? "closing" : idx % 7}" href="#${escapeHtml(sec.id)}">
             <span class="nav-pill-num">${escapeHtml(sec.num)}</span>${escapeHtml(sec.navLabel || sec.title)}
           </a>
         `
@@ -1379,7 +1265,7 @@
 
     if (mainEl) {
       mainEl.innerHTML = sections
-        .map((sec) => {
+        .map((sec, secIdx) => {
           const titleId = `${sec.id}-title`;
           if (sec.type === "closing") {
             return `
@@ -1395,7 +1281,7 @@
           const isSingle = sec.layout === "single" || (!sec.layout && sec.items.length === 1);
 
           return `
-            <section class="section-card" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
+            <section class="section-card" data-sec="${secIdx % 7}" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
               <div class="section-header">
                 <span class="section-num">${escapeHtml(sec.num)}</span>
                 <h2 class="section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>
@@ -1417,6 +1303,15 @@
     }
   }
 
+  const MODE_META = {
+    deck: { badge: "簡報", icon: ICONS.slide },
+    album: { badge: "相簿", icon: ICONS.album },
+    "html-page": { badge: "互動頁", icon: ICONS.htmlPage },
+    map: { badge: "地圖", icon: ICONS.map },
+    youtube: { badge: "影片", icon: ICONS.youtube },
+    image: { badge: "圖片", icon: ICONS.image },
+  };
+
   function wirePointButtons() {
     const pointLinks = Array.from(document.querySelectorAll(".point-btn"));
 
@@ -1424,63 +1319,23 @@
       const mode = link.dataset.mode;
       const href = (link.getAttribute("href") || "").trim();
       const rightSlot = link.querySelector(".point-right");
+      const meta = MODE_META[mode];
 
-      if (mode === "deck") {
+      if (meta) {
+        const badge = link.dataset.badge || meta.badge;
+        const colorMode = mode === "image" && badge === "地圖" ? "map" : mode;
+        const icon = colorMode === "map" ? ICONS.map : meta.icon;
         link.dataset.kind = "slide";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">簡報</span>${ICONS.slide}`;
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          openViewer(link);
-        });
-      } else if (mode === "album") {
-        link.dataset.kind = "slide";
-        const badge = link.dataset.badge || "相簿";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${ICONS.album}`;
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          openViewer(link);
-        });
-      } else if (mode === "html-page") {
-        link.dataset.kind = "slide";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">互動頁</span>${ICONS.htmlPage}`;
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          openViewer(link);
-        });
-      } else if (mode === "map") {
-        link.dataset.kind = "slide";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">地圖</span>${ICONS.map}`;
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          openViewer(link);
-        });
-      } else if (mode === "youtube") {
-        link.dataset.kind = "slide";
-        const badge = link.dataset.badge || "影片";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${ICONS.youtube}`;
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          openViewer(link);
-        });
-      } else if (mode === "image") {
-        link.dataset.kind = "slide";
-        const badge = link.dataset.badge || "圖片";
-        const icon = badge === "地圖" ? ICONS.map : ICONS.image;
+        link.dataset.colorMode = colorMode;
         rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${icon}`;
-        link.addEventListener("click", (e) => {
-          e.preventDefault();
-          openViewer(link);
-        });
-      } else if (mode === "google-slides") {
-        link.dataset.kind = "slide";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">Slides</span>${ICONS.slide}`;
         link.addEventListener("click", (e) => {
           e.preventDefault();
           openViewer(link);
         });
       } else if (href && href !== "#") {
         link.dataset.kind = "external";
-        rightSlot.innerHTML = `<span class="point-badge">外連</span>${ICONS.external}`;
+        link.dataset.colorMode = "external";
+        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">外連</span>${ICONS.external}`;
         if (!link.hasAttribute("target")) {
           link.setAttribute("target", "_blank");
           link.setAttribute("rel", "noopener noreferrer");

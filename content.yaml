@@ -9,7 +9,7 @@
 #        - Holi 現場實況
 #   2. 物件（連結、簡報、地圖、影片、圖片等）：
 #        - label: 路線總覽
-#          mode: map            # deck | album | html-page | map | google-slides | youtube | image（不填則為外連）
+#          mode: map            # deck | album | html-page | map | youtube | image（不填則為外連）
 #          href: https://...    # 網址或本機路徑
 #          deck: 1a-2026-review # mode 為 deck 時對應 decks.yaml 中的 key
 #          folder: ./images/holi # mode 為 album 時搭配 prefix / count（或直接寫 photos 清單）
@@ -127,7 +127,7 @@ sections:
         deck: 6a-workflow
       - label: 2020-2026年創作回顧
         mode: html-page
-        href: ./travelwok-podcast-analytics.html
+        href: ./slides/travelwok-podcast-analytics.html
 
   - navLabel: 天南地北亂聊
     title: 天南地北亂聊時間
