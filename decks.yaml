@@ -13,6 +13,7 @@
 #   - quote   : layout, kicker?, quote, attribution?
 #   - split    : layout, kicker?, title, body, image, caption?
 #   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?
+#   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition? }], caption?, imageFit?, columns?
 #   - timeline : layout, kicker?, title, legend?: { highlight, regular }, events: [{ month, date, title, detail?, highlight? }]
 #   - workflow : layout, kicker?, title, rowSplit?, steps: [{ title, icon?: pen|mic|wave|upload|globe|mail|sparkle }]
 
@@ -138,12 +139,32 @@ golden-triangle:
       title: Holi 名稱的由來：普拉赫拉達 (Prahlada) 與霍麗卡 (Holika)
       image: https://www.hinduamerican.org/wp-content/uploads/2026/02/Prahlada-Holika-story-image-ai-2.webp
 
+punjab:
+  title: 旁遮普，五河之地
+  slides:
+    - layout: image
+      title: 旁遮普，五河之地
+      image: ./images/punjab-five-rivers.jpg
+      caption: Punjab 源自波斯語「五（Panj）＋水（Āb）」，1947 年印巴分治後分屬印度與巴基斯坦。
+    - layout: bullets
+      kicker: 旁遮普，五河之地
+      title: 認識旁遮普人與錫克教徒
+      items:
+        - heading: 旁遮普人（Punjabis）≠ 錫克教徒
+          body: 旁遮普是跨國界的地理與語言文化族群：巴基斯坦側的旁遮普人多信奉伊斯蘭教，印度旁遮普邦則以錫克教徒與印度教徒為主。
+        - heading: 錫克教（Sikhism）的核心精神
+          body: 15 世紀末由古魯那納克（Guru Nanak）創立於旁遮普，主張一神信仰、人人平等、反對種姓制度與無私服務（Seva）；阿姆利則金廟不分身分免費供餐的大食堂（Langar）正是代表。
+        - heading: 頭巾、五K 與 Singh / Kaur
+          body: 受戒錫克教徒常遵循「五K」（蓄長髮與鬍鬚、木梳、鐵手環、棉內褲、短劍），包頭巾（Dastar）象徵尊嚴與信仰；男性常以 Singh（獅子）、女性常以 Kaur（公主）為姓氏或中間名。
+        - heading: 遍布全球的旁遮普文化與音樂
+          body: 旁遮普人以熱情好客聞名，在加拿大、英國、美國與澳洲皆有龐大社群；發源自當地的彭戈拉舞曲（Bhangra）與旁遮普流行樂更紅遍世界舞台。
+
 6a-workflow:
-  title: 節目製作流程圖
+  title: 旅行熱炒店是如何製作的？
   slides:
     - layout: workflow
       kicker: 06-a · 節目製作幕後大揭秘
-      title: 節目製作流程圖
+      title: 旅行熱炒店是如何製作的？
       steps:
         - title: 企劃與寫稿
           icon: pen
@@ -153,7 +174,7 @@ golden-triangle:
           icon: wave
         - title: 上架系統
           icon: upload
-        - title: 介紹新網站
+        - title: 網站維護擴充
           icon: globe
         - title: 公關雜務
           icon: mail
@@ -191,5 +212,80 @@ andes:
           title: 地底暗界 UKU PACHA
           body: 位於地表之下的幽暗世界，是祖先靈魂、礦脈、泉源與未萌發生命的歸處，代表聖獸為巨蛇（Amaru）。
     - layout: image
+      title: 主要的前印加文明分佈
+      image: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Late-intermediate-peru.png/960px-Late-intermediate-peru.png
+    - layout: image
       title: 印加帝國疆域與行政區劃
       image: https://upload.wikimedia.org/wikipedia/commons/4/44/Inca_Empire_South_America.png
+    - layout: cards
+      title: 安地斯傳統樂器
+      cards:
+        - image: "https://upload.wikimedia.org/wikipedia/commons/b/be/Quena01.jpg"
+          tag: 六孔直笛・主旋律
+          title: 蓋納笛 QUENA
+          body: 源自前印加時期的六孔直笛，音色空靈、宛如人聲歌唱，常擔綱前奏與間奏的主旋律。殖民時期未曾消失，至今仍常與吉他、鼓一起出現在拉巴斯街頭樂團中。
+        - image: "https://cdn.shopify.com/s/files/1/0775/5035/4477/files/Musician_holding_bamboo_pan_flute_2K_20260920150843.jpg"
+          tag: 安地斯排笛・和聲靈魂
+          title: 排笛 ZAMPOÑA（SIKU）
+          body: 同樣承襲自前印加時代的傳統排笛，與蓋納笛交織出最具辨識度的安地斯樂聲；不僅與西班牙傳入的吉他融合共生，也是玻利維亞名曲《Llorando Se Fue》紅遍全球的經典旋律來源。
+    - layout: cards
+      title: Cholita 喬麗塔文化
+      cards:
+        - image: "https://visitsouthamerica.co/wp-content/uploads/2023/06/Tarabuco-4.jpg"
+          tag: 歷史與身份認同
+          title: 傳統服飾與平權翻轉
+          body: 說著艾馬拉語或克丘亞語的玻利維亞原住民女性，以圓頂硬帽（Bombín）、多層百褶裙（Pollera）、繡花披肩與雙辮聞名。曾長期遭社會歧視，2009 年法案後翻轉為文化驕傲，並跨足市議員、主播與商業領域。
+        - image: "https://www.washingtonpost.com/news/in-sight/wp-content/uploads/sites/35/2015/02/2-CholitasLuchadoras.jpg"
+          tag: 打破刻板印象
+          title: 摔角手與 6000m 登山家
+          body: 身穿厚重百褶裙登上摔角擂台（Cholitas Luchadoras），更組成技術攀登團隊（Cholitas Escaladoras）以傳統織布背負裝備，先後登頂 Huayna Potosí、南美最高峰阿空加瓜山與白朗峰，下一站直指聖母峰。
+        - image: "https://cdn.sanity.io/images/o4aog1mm/production/b25b4ae91dce806022f5b06809209eca8c1b825a-2485x3728.jpg"
+          tag: 都市新富階級
+          title: CHOLET 奇幻豪宅
+          body: 結合 Chola 與 Chalet（別墅）的拉巴斯街頭地標，外觀大膽融入變形金剛、鋼鐵人、藍寶堅尼與梅西等元素；不少屋主正是晉身都市新富階級的喬麗塔，展現自給自足的主導力量。
+
+india-travel-tips:
+  title: 印度自助旅行實用建議
+  slides:
+    - layout: bullets
+      kicker: 02-c · 印度自助旅行實用建議
+      title: 印度自助旅行實用建議
+      items:
+        - heading: 文化與禮儀
+          body: 進入寺廟要脫鞋、寄物，禁止攝影的地方不要拍照，尊重各地宗教習俗。
+        - heading: 交通方式
+          body: 城際交通搭乘飛機、火車或長途巴士，城內交通直接使用 Uber，小客車、tuk tuk（三輪車）、摩托車都可叫到。
+        - heading: 衛生與飲食
+          body: 選擇有現場高溫料理、顧客多的餐廳，漸進式的適應當地的香料與口味，和當地人一樣多洗手。
+    - layout: bullets
+      title: 印度的長途臥鋪火車
+      items:
+        - heading: 如何訂位
+          body: 透過 IRCTC 官方網站或 App 訂票，務必提早事先訂位。非預訂車廂通常極度混亂，長途搭乘不推薦。
+        - heading: 車廂與座位
+          body: 選擇有空調的車廂（AC 1、AC 2、AC 3），依照個人習慣選擇舖位（上中下、平行或垂直）。車上會提供乾淨床單、毛毯與枕頭，通常也可以充電。
+        - heading: 候補機制
+          body: RAC = Reservation Against Cancellation，WL = Waitlist，發車前若有取消會釋出車票，依照順序補上，可從 IRCTC PNR Inquiry 查詢候補狀態。
+        - heading: 車上餐飲
+          body: 車上有穿著 IRCTC 販售食物與飲料的人員，停站時間較長時也可以在月台上購買，不用擔心餓肚子。
+    - layout: gallery
+      title: 印度鐵路旅行實況
+      images:
+        - image: "./images/indian-railway-1.jpg"
+          caption: 圖片一說明
+        - image: "./images/indian-railway-2.jpg"
+          caption: 圖片二說明
+        - image: "./images/indian-railway-3.jpg"
+          caption: 圖片三說明
+        - image: "./images/indian-railway-4.jpg"
+          caption: 圖片四說明
+
+bolivia-chile-travel-tips:
+  title: 玻利維亞與智利旅行實用建議
+  slides:
+    - layout: bullets
+      kicker: 05-c · 玻利維亞與智利旅行實用建議
+      title: 玻利維亞與智利旅行實用建議
+      items:
+        - heading: 玻利維亞與智利的交通方式
+          body: 玻利維亞境內搭乘長途巴士，智利境內搭乘長途巴士或火車，跨境搭乘長途巴士

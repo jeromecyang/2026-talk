@@ -58,6 +58,12 @@ sections:
         folder: ./images/holi
         prefix: holi-
         count: 10
+      - label: 國家地理頻道拍攝的 Holi 實況影片
+        mode: youtube
+        href: https://www.youtube.com/watch?v=AbFIkJ8KFZ8
+      - label: 旁遮普，五河之地
+        mode: deck
+        deck: punjab
       - label: Tunak Tunak Tun by Daler Mehndi (1998)，俗稱印度F4
         mode: youtube
         href: https://www.youtube.com/watch?v=92ydUdqWE1g&t=27s
@@ -67,11 +73,10 @@ sections:
       - label: Sapphire (Dance Edit) by Ed Sheeran
         mode: youtube
         href: https://www.youtube.com/watch?v=olyTPWbo_Do
-      - label: 旁遮普，五河之地
-        mode: image
-        badge: 地圖
-        href: ./images/punjab-five-rivers.jpg
       - 阿姆利則旅行現場
+      - label: 印度自助旅行實用建議
+        mode: deck
+        deck: india-travel-tips
 
   - title: 玻利維亞與智利
     items:
@@ -87,14 +92,25 @@ sections:
       - 從拉巴斯到波多西
       - 南部三日遊，烏尤尼鹽沼只是前菜
       - 智利的鐵路巴士
+      - label: 玻利維亞與智利旅行實用建議
+        mode: deck
+        deck: bolivia-chile-travel-tips
 
   - title: 歐洲片段
     items:
-      - 蘇格蘭高地路線總覽
+      - label: 蘇格蘭高地路線總覽
+        mode: map
+        href: https://jeromecyang.github.io/itimap/2026-scotland/
       - label: 霍格華茲特快車場景
-        href: https://en.wikipedia.org/wiki/Glenfinnan_Viaduct
+        mode: youtube
+        href: https://www.youtube.com/watch?v=bX-eJiUHdx8
+      - label: 鐵路終點，轉搭渡輪前往天空島
+        mode: youtube
+        href: https://www.youtube.com/watch?v=xaFT6H1aWMs
       - 完全只靠大眾運輸玩蘇格蘭高地
-      - 英格蘭荷蘭德國路線總覽
+      - label: 英格蘭荷蘭德國路線總覽
+        mode: map
+        href: https://jeromecyang.github.io/itimap/2026-netherlands/
       - 從英格蘭搭渡輪到荷蘭，再搭臥鋪火車到慕尼黑
 
   - navLabel: 地圖製作示範
@@ -104,11 +120,14 @@ sections:
       - 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過
 
   - navLabel: 節目製作幕後
-    title: 節目製作幕後大揭秘
+    title: 節目製作幕後
     items:
-      - label: 製作流程圖
+      - label: 旅行熱炒店是如何製作的？
         mode: deck
         deck: 6a-workflow
+      - label: 2020-2026年創作回顧
+        mode: html-page
+        href: ./travelwok-podcast-analytics.html
 
   - navLabel: 天南地北亂聊
     title: 天南地北亂聊時間

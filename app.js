@@ -189,6 +189,7 @@
   let activeDeck = null;
   let activeSlideIdx = 0;
   let activeWorkflowStep = -1;
+  let activeGalleryIdx = -1;
   let activeAlbum = null;
   let activeAlbumIdx = 0;
   let activeAlbumGrid = false;
@@ -210,12 +211,14 @@
         </div>
       `;
     } else if (slide.layout === "cards") {
+      const cards = slide.cards || [];
+      const colsClass = cards.length === 2 ? " deck-cards--2" : "";
       html = `
         <div class="deck-canvas">
           ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
           <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
-          <div class="deck-cards">
-            ${(slide.cards || [])
+          <div class="deck-cards${colsClass}">
+            ${cards
               .map(
                 (c) => `
                 <div class="deck-card">
@@ -308,6 +311,101 @@
           ${slide.caption ? `<div class="deck-image-caption">${escapeHtml(slide.caption)}</div>` : ""}
         </div>
       `;
+    } else if (slide.layout === "gallery") {
+      const rawImages = Array.isArray(slide.images) ? slide.images : [];
+      const items = rawImages.map((entry, idx) =>
+        typeof entry === "string"
+          ? { image: entry, caption: "", imageAlt: "", imageFit: "", imagePosition: "", idx }
+          : {
+              image: (entry && (entry.image || entry.src)) || "",
+              caption: (entry && entry.caption) || "",
+              imageAlt: (entry && entry.imageAlt) || "",
+              imageFit: (entry && entry.imageFit) || "",
+              imagePosition: (entry && entry.imagePosition) || "",
+              idx,
+            }
+      );
+      const zoomedItem = activeGalleryIdx >= 0 && items[activeGalleryIdx]?.image ? items[activeGalleryIdx] : null;
+      const nonEmptyIndices = items.filter((it) => it.image).map((it) => it.idx);
+
+      if (zoomedItem) {
+        const posInNonEmpty = nonEmptyIndices.indexOf(zoomedItem.idx);
+        const hasMultiple = nonEmptyIndices.length > 1;
+        html = `
+          <div class="deck-canvas deck-canvas--gallery deck-canvas--gallery-zoom">
+            <div class="deck-gallery-zoom-bar">
+              <span class="deck-gallery-zoom-meta">${posInNonEmpty + 1} / ${nonEmptyIndices.length}${slide.title ? ` · ${escapeHtml(slide.title)}` : ""}</span>
+              <div class="deck-gallery-zoom-actions">
+                ${
+                  hasMultiple
+                    ? `<button class="deck-gallery-zoom-btn" type="button" data-gallery-nav="prev" aria-label="上一張">←</button>
+                       <button class="deck-gallery-zoom-btn" type="button" data-gallery-nav="next" aria-label="下一張">→</button>`
+                    : ""
+                }
+                <button class="deck-gallery-zoom-btn" type="button" data-gallery-close="1">返回格狀檢視 (Esc)</button>
+              </div>
+            </div>
+            <div class="deck-image-frame deck-gallery-zoom-stage" data-gallery-close="1" title="點擊返回格狀檢視">
+              <img
+                src="${escapeHtml(zoomedItem.image)}"
+                alt="${escapeHtml(zoomedItem.imageAlt || zoomedItem.caption || slide.title || "")}"
+              />
+            </div>
+            ${zoomedItem.caption ? `<div class="deck-image-caption">${escapeHtml(zoomedItem.caption)}</div>` : ""}
+          </div>
+        `;
+      } else {
+        const cols =
+          slide.columns != null && Number(slide.columns) > 0
+            ? Number(slide.columns)
+            : items.length <= 2
+            ? Math.max(items.length, 1)
+            : 2;
+        const rows = Math.max(1, Math.ceil(items.length / cols));
+        const defaultFit = slide.imageFit || "cover";
+
+        html = `
+          <div class="deck-canvas deck-canvas--gallery">
+            ${
+              slide.kicker || slide.title
+                ? `<div class="deck-gallery-head">
+                     ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+                     ${slide.title ? `<h2 class="deck-heading">${escapeHtml(slide.title)}</h2>` : ""}
+                   </div>`
+                : ""
+            }
+            <div class="deck-gallery-grid" style="--gallery-cols:${cols};--gallery-rows:${rows};">
+              ${items
+                .map((item) => {
+                  const fit = item.imageFit || defaultFit;
+                  const imgStyle = `object-fit:${escapeHtml(fit)};${item.imagePosition ? `object-position:${escapeHtml(item.imagePosition)};` : ""}`;
+                  const mediaHtml = item.image
+                    ? `<button
+                         type="button"
+                         class="deck-gallery-media"
+                         data-gallery-idx="${item.idx}"
+                         aria-label="放大檢視${item.caption ? `：${escapeHtml(item.caption)}` : `第 ${item.idx + 1} 張圖片`}"
+                       >
+                         <img
+                           src="${escapeHtml(item.image)}"
+                           alt="${escapeHtml(item.imageAlt || item.caption || slide.title || "")}"
+                           style="${imgStyle}"
+                         />
+                       </button>`
+                    : `<div class="deck-gallery-media deck-gallery-media--placeholder"><span>圖片 ${item.idx + 1}</span></div>`;
+                  return `
+                    <figure class="deck-gallery-item">
+                      ${mediaHtml}
+                      ${item.caption ? `<figcaption class="deck-gallery-item-caption">${escapeHtml(item.caption)}</figcaption>` : ""}
+                    </figure>
+                  `;
+                })
+                .join("")}
+            </div>
+            ${slide.caption ? `<div class="deck-image-caption">${escapeHtml(slide.caption)}</div>` : ""}
+          </div>
+        `;
+      }
     } else if (slide.layout === "timeline") {
       const rawEvents = Array.isArray(slide.events) ? slide.events : [];
       const total = Math.max(rawEvents.length, 1);
@@ -558,6 +656,25 @@
           renderDeckSlide();
         });
       });
+    } else if (slide.layout === "gallery") {
+      stage.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeGalleryIdx = Number(btn.dataset.galleryIdx);
+          renderDeckSlide();
+        });
+      });
+      stage.querySelectorAll("[data-gallery-close]").forEach((el) => {
+        el.addEventListener("click", () => {
+          activeGalleryIdx = -1;
+          renderDeckSlide();
+        });
+      });
+      stage.querySelectorAll("[data-gallery-nav]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          stepGalleryZoom(slide, btn.dataset.galleryNav === "next" ? 1 : -1);
+        });
+      });
     }
     deckCounter.textContent = `${activeSlideIdx + 1} / ${slides.length}`;
     deckPrevBtn.disabled = activeSlideIdx === 0;
@@ -582,9 +699,22 @@
       dot.addEventListener("click", () => {
         activeSlideIdx = Number(dot.dataset.slide);
         activeWorkflowStep = -1;
+        activeGalleryIdx = -1;
         renderDeckSlide();
       });
     });
+  }
+
+  function stepGalleryZoom(slide, delta) {
+    const rawImages = Array.isArray(slide?.images) ? slide.images : [];
+    const validIndices = rawImages
+      .map((entry, idx) => ((typeof entry === "string" ? entry : entry?.image || entry?.src) ? idx : -1))
+      .filter((idx) => idx !== -1);
+    if (validIndices.length <= 1) return;
+    const pos = validIndices.indexOf(activeGalleryIdx);
+    if (pos === -1) return;
+    activeGalleryIdx = validIndices[(pos + delta + validIndices.length) % validIndices.length];
+    renderDeckSlide();
   }
 
   function resolveAlbumPhotos(item) {
@@ -944,6 +1074,7 @@
     activeDeck = null;
     activeSlideIdx = 0;
     activeWorkflowStep = -1;
+    activeGalleryIdx = -1;
     activeAlbum = null;
     activeAlbumIdx = 0;
     activeAlbumGrid = false;
@@ -1034,6 +1165,7 @@
     document.body.classList.remove("modal-open");
     stage.innerHTML = "";
     activeDeck = null;
+    activeGalleryIdx = -1;
     activeAlbum = null;
     activeAlbumGrid = false;
     if (location.hash.startsWith("#open=")) {
@@ -1062,6 +1194,7 @@
     if (activeDeck && activeSlideIdx > 0) {
       activeSlideIdx--;
       activeWorkflowStep = -1;
+      activeGalleryIdx = -1;
       renderDeckSlide();
     }
   });
@@ -1070,6 +1203,7 @@
     if (activeDeck && activeSlideIdx < activeDeck.slides.length - 1) {
       activeSlideIdx++;
       activeWorkflowStep = -1;
+      activeGalleryIdx = -1;
       renderDeckSlide();
     }
   });
@@ -1083,7 +1217,12 @@
     }
 
     if (e.key === "Escape") {
-      closeViewer();
+      if (activeDeck && activeGalleryIdx !== -1) {
+        activeGalleryIdx = -1;
+        renderDeckSlide();
+      } else {
+        closeViewer();
+      }
     } else if (e.key.toLowerCase() === "f") {
       toggleFullscreen();
     } else if (activeAlbum && e.key.toLowerCase() === "g") {
@@ -1118,22 +1257,28 @@
         }
       } else if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
         e.preventDefault();
-        if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
+        if (currentSlide?.layout === "gallery" && activeGalleryIdx !== -1) {
+          stepGalleryZoom(currentSlide, 1);
+        } else if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
           activeWorkflowStep = activeWorkflowStep >= wfLen - 1 ? -1 : activeWorkflowStep + 1;
           renderDeckSlide();
         } else if (activeSlideIdx < activeDeck.slides.length - 1) {
           activeSlideIdx++;
           activeWorkflowStep = -1;
+          activeGalleryIdx = -1;
           renderDeckSlide();
         }
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault();
-        if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
+        if (currentSlide?.layout === "gallery" && activeGalleryIdx !== -1) {
+          stepGalleryZoom(currentSlide, -1);
+        } else if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
           activeWorkflowStep = activeWorkflowStep <= -1 ? wfLen - 1 : activeWorkflowStep - 1;
           renderDeckSlide();
         } else if (activeSlideIdx > 0) {
           activeSlideIdx--;
           activeWorkflowStep = -1;
+          activeGalleryIdx = -1;
           renderDeckSlide();
         }
       }
