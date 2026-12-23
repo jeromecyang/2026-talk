@@ -12,10 +12,9 @@
   --palette-gradient: linear-gradient(90deg, #c43e29 0%, #d47b19 26%, #18776c 52%, #2f5d8a 76%, #664ca3 100%);
   --sec-accent: var(--accent);
   --sec-accent-soft: var(--accent-soft);
-  --sec-accent-border: var(--accent-border);
-  --item-accent: var(--accent);
-  --item-accent-soft: var(--accent-soft);
-  --item-accent-border: rgba(196, 62, 41, 0.22);
+  --sec-accent-border: rgba(196, 62, 41, 0.28);
+  --sec-badge-fg: #f7c4ba;
+  --sec-badge-bg: rgba(196, 62, 41, 0.28);
   --border: rgba(26, 25, 24, 0.1);
   --border-strong: rgba(26, 25, 24, 0.16);
   --shadow-card: 0 1px 2px rgba(26, 25, 24, 0.04);
@@ -65,81 +64,57 @@ body.modal-open {
 [data-sec="0"] {
   --sec-accent: #c43e29;
   --sec-accent-soft: rgba(196, 62, 41, 0.10);
-  --sec-accent-border: rgba(196, 62, 41, 0.42);
+  --sec-accent-border: rgba(196, 62, 41, 0.34);
+  --sec-badge-fg: #f7c4ba;
+  --sec-badge-bg: rgba(196, 62, 41, 0.30);
 }
 
 [data-sec="1"] {
   --sec-accent: #c86b14;
   --sec-accent-soft: rgba(200, 107, 20, 0.11);
-  --sec-accent-border: rgba(200, 107, 20, 0.44);
+  --sec-accent-border: rgba(200, 107, 20, 0.36);
+  --sec-badge-fg: #fbd7a4;
+  --sec-badge-bg: rgba(200, 107, 20, 0.34);
 }
 
 [data-sec="2"] {
   --sec-accent: #18776c;
   --sec-accent-soft: rgba(24, 119, 108, 0.10);
-  --sec-accent-border: rgba(24, 119, 108, 0.42);
+  --sec-accent-border: rgba(24, 119, 108, 0.34);
+  --sec-badge-fg: #9de5da;
+  --sec-badge-bg: rgba(24, 119, 108, 0.34);
 }
 
 [data-sec="3"] {
   --sec-accent: #2f5d8a;
   --sec-accent-soft: rgba(47, 93, 138, 0.10);
-  --sec-accent-border: rgba(47, 93, 138, 0.42);
+  --sec-accent-border: rgba(47, 93, 138, 0.34);
+  --sec-badge-fg: #b6d6f5;
+  --sec-badge-bg: rgba(47, 93, 138, 0.36);
 }
 
 [data-sec="4"] {
   --sec-accent: #2a7b4c;
   --sec-accent-soft: rgba(42, 123, 76, 0.10);
-  --sec-accent-border: rgba(42, 123, 76, 0.42);
+  --sec-accent-border: rgba(42, 123, 76, 0.34);
+  --sec-badge-fg: #a8e6c1;
+  --sec-badge-bg: rgba(42, 123, 76, 0.34);
 }
 
 [data-sec="5"] {
   --sec-accent: #664ca3;
   --sec-accent-soft: rgba(102, 76, 163, 0.10);
-  --sec-accent-border: rgba(102, 76, 163, 0.42);
+  --sec-accent-border: rgba(102, 76, 163, 0.34);
+  --sec-badge-fg: #d1c4f7;
+  --sec-badge-bg: rgba(102, 76, 163, 0.36);
 }
 
 [data-sec="6"] {
   --sec-accent: #b5385b;
   --sec-accent-soft: rgba(181, 56, 91, 0.10);
-  --sec-accent-border: rgba(181, 56, 91, 0.42);
-}
-
-/* Item type color coding */
-.point-btn[data-color-mode="deck"] {
-  --item-accent: #c43e29;
-  --item-accent-soft: rgba(196, 62, 41, 0.10);
-  --item-accent-border: rgba(196, 62, 41, 0.24);
-}
-
-.point-btn[data-color-mode="map"] {
-  --item-accent: #18776c;
-  --item-accent-soft: rgba(24, 119, 108, 0.10);
-  --item-accent-border: rgba(24, 119, 108, 0.26);
-}
-
-.point-btn[data-color-mode="youtube"] {
-  --item-accent: #c82848;
-  --item-accent-soft: rgba(200, 40, 72, 0.10);
-  --item-accent-border: rgba(200, 40, 72, 0.24);
-}
-
-.point-btn[data-color-mode="album"],
-.point-btn[data-color-mode="image"] {
-  --item-accent: #b96b12;
-  --item-accent-soft: rgba(185, 107, 18, 0.11);
-  --item-accent-border: rgba(185, 107, 18, 0.28);
-}
-
-.point-btn[data-color-mode="html-page"] {
-  --item-accent: #4b4fa8;
-  --item-accent-soft: rgba(75, 79, 168, 0.10);
-  --item-accent-border: rgba(75, 79, 168, 0.26);
-}
-
-.point-btn[data-color-mode="external"] {
-  --item-accent: #2f6690;
-  --item-accent-soft: rgba(47, 102, 144, 0.10);
-  --item-accent-border: rgba(47, 102, 144, 0.26);
+  --sec-accent-border: rgba(181, 56, 91, 0.34);
+  --sec-badge-fg: #f7bacb;
+  --sec-badge-bg: rgba(181, 56, 91, 0.34);
 }
 
 /* Hero Header */
@@ -378,7 +353,7 @@ main {
 
 .point-btn:hover {
   transform: translateY(-1.5px);
-  border-color: var(--item-accent);
+  border-color: var(--sec-accent);
   background: var(--surface-hover);
   box-shadow: var(--shadow-btn-hover);
 }
@@ -392,7 +367,7 @@ main {
 }
 
 .point-btn:focus-visible {
-  outline: 2px solid var(--item-accent);
+  outline: 2px solid var(--sec-accent);
   outline-offset: 2px;
 }
 
@@ -415,7 +390,7 @@ main {
 }
 
 .point-btn:hover .point-code {
-  color: var(--item-accent);
+  color: var(--sec-accent);
 }
 
 .point-btn.is-placeholder:hover .point-code {
@@ -433,33 +408,13 @@ main {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.point-badge {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--ink-muted);
-  border: 1px solid var(--border);
-  white-space: nowrap;
-}
-
-.point-badge--slide {
-  background: var(--item-accent-soft);
-  color: var(--item-accent);
-  border-color: var(--item-accent-border);
 }
 
 .point-icon {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  color: var(--item-accent);
+  color: var(--sec-accent);
   opacity: 0.72;
   transition: transform 0.16s ease, color 0.16s ease, opacity 0.16s ease;
 }
@@ -470,7 +425,7 @@ main {
 }
 
 .point-btn:hover .point-icon {
-  color: var(--item-accent);
+  color: var(--sec-accent);
   opacity: 1;
 }
 
@@ -648,32 +603,11 @@ footer {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  color: #f7c4ba;
-  background: rgba(196, 62, 41, 0.28);
+  color: var(--sec-badge-fg);
+  background: var(--sec-badge-bg);
   padding: 2px 8px;
   border-radius: 6px;
   flex: 0 0 auto;
-}
-
-.viewer-code[data-mode="map"] {
-  color: #9de5da;
-  background: rgba(24, 119, 108, 0.34);
-}
-
-.viewer-code[data-mode="youtube"] {
-  color: #f9b8c6;
-  background: rgba(200, 40, 72, 0.32);
-}
-
-.viewer-code[data-mode="album"],
-.viewer-code[data-mode="image"] {
-  color: #fbd7a4;
-  background: rgba(185, 107, 18, 0.34);
-}
-
-.viewer-code[data-mode="html-page"] {
-  color: #c5c8ff;
-  background: rgba(75, 79, 168, 0.36);
 }
 
 .viewer-title {
@@ -766,7 +700,7 @@ footer {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--sec-accent);
   margin-bottom: 12px;
 }
 
@@ -794,23 +728,14 @@ footer {
 }
 
 .deck-card {
-  --card-accent: var(--accent);
   background: #ffffff;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--card-accent);
+  border-top: 3px solid var(--sec-accent);
   border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.deck-card:nth-child(3n + 2) {
-  --card-accent: #18776c;
-}
-
-.deck-card:nth-child(3n + 3) {
-  --card-accent: #c86b14;
 }
 
 .deck-card-media {
@@ -835,7 +760,7 @@ footer {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--card-accent);
+  color: var(--sec-accent);
   letter-spacing: 0.05em;
 }
 

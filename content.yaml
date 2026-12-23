@@ -13,7 +13,6 @@
 #          href: https://...    # 網址或本機路徑
 #          deck: 1a-2026-review # mode 為 deck 時對應 decks.yaml 中的 key
 #          folder: ./images/holi # mode 為 album 時搭配 prefix / count（或直接寫 photos 清單）
-#          badge: 地圖          # 選填，自訂右側標籤文字
 #          start: 27            # 選填，YouTube 開始秒數
 #          end: 120             # 選填，YouTube 結束秒數
 

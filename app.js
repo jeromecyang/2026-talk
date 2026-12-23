@@ -976,8 +976,13 @@
     openTabBtn.hidden = true;
     openTabBtn.textContent = "在新分頁開啟 ↗";
 
+    const secIdx = link.closest("[data-sec]")?.dataset.sec ?? "";
+    if (secIdx !== "") {
+      shell.dataset.sec = secIdx;
+    } else {
+      delete shell.dataset.sec;
+    }
     codeEl.textContent = itemId.toUpperCase() || "SLIDE";
-    codeEl.dataset.mode = link.dataset.colorMode || mode || "";
     titleEl.textContent = label;
 
     if (mode === "deck") {
@@ -1322,20 +1327,19 @@
       const meta = MODE_META[mode];
 
       if (meta) {
-        const badge = link.dataset.badge || meta.badge;
-        const colorMode = mode === "image" && badge === "地圖" ? "map" : mode;
-        const icon = colorMode === "map" ? ICONS.map : meta.icon;
+        const label = link.dataset.badge || meta.badge;
+        const icon = mode === "image" && label === "地圖" ? ICONS.map : meta.icon;
         link.dataset.kind = "slide";
-        link.dataset.colorMode = colorMode;
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">${escapeHtml(badge)}</span>${icon}`;
+        rightSlot.innerHTML = icon;
+        rightSlot.title = label;
         link.addEventListener("click", (e) => {
           e.preventDefault();
           openViewer(link);
         });
       } else if (href && href !== "#") {
         link.dataset.kind = "external";
-        link.dataset.colorMode = "external";
-        rightSlot.innerHTML = `<span class="point-badge point-badge--slide">外連</span>${ICONS.external}`;
+        rightSlot.innerHTML = ICONS.external;
+        rightSlot.title = "外連";
         if (!link.hasAttribute("target")) {
           link.setAttribute("target", "_blank");
           link.setAttribute("rel", "noopener noreferrer");
