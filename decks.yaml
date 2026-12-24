@@ -8,6 +8,7 @@
 #
 # Supported slide layouts:
 #   - bullets  : layout, kicker?, title, items: [{ heading, body }], footer?
+#   - text     : layout, kicker?, title, body (string | string[]), footer?
 #   - cards    : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }]
 #   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?, imageCredit?
 #   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition?, imageCredit? }], caption?, imageFit?, columns?
@@ -280,8 +281,20 @@ bolivia-chile-travel-tips:
       kicker: 玻利維亞與智利
       title: 玻利維亞與智利旅行實用建議
       items:
-        - heading: 玻利維亞與智利的交通方式
-          body: 玻利維亞境內搭乘長途巴士，智利境內搭乘長途巴士或火車，跨境搭乘長途巴士
+        - heading: 高海拔旅行預備與適應
+          body: 出發前看旅遊門診先拿藥，剛抵達時避免劇烈活動，由低而高漸進式往上。
+        - heading: 善用長途巴士
+          body: 可預先訂票，座位分三級：Semi Cama、Cama、Salon/Leito/Premium，若預算許可建議搭高級艙。
+        - heading: 善用當地旅行團
+          body: 在烏尤尼、阿塔卡馬等地廣人稀之地，善用當地旅行團，有專人帶路且可順便認識朋友。
+
+ai-map-wrong:
+  title: 用 AI 做地圖，錯了嗎？
+  slides:
+    - layout: text
+      kicker: 地圖製作示範
+      title: 用 AI 做地圖，錯了嗎？
+      body: AI 圖像生成工具（例如 GPT Image、Gemini 內建的 Nano Banana 等）是使用「文字轉圖像」（text-to-image）模型（例如擴散模型、混合自回歸模型），目標是產生符合文字敘述的像素特徵，而非提供準確的資料視覺化，也不會參考符合真實世界的地理資訊，不宜用來生成任何講求精確性的地圖、科學圖表、資訊圖表等。
 
 map-making:
   title: 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過

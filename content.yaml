@@ -134,7 +134,9 @@ sections:
   - navLabel: 地圖製作示範
     title: 地圖製作示範：如何正確使用 AI 製作地圖（最低限度版）
     items:
-      - 用 AI 做地圖，錯了嗎？
+      - label: 用 AI 做地圖，錯了嗎？
+        mode: deck
+        deck: ai-map-wrong
       - label: 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過
         mode: deck
         deck: map-making

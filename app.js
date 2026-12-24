@@ -229,6 +229,21 @@
           ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}
         </div>
       `;
+    } else if (slide.layout === "text") {
+      const paragraphs = Array.isArray(slide.body) ? slide.body : [slide.body || ""];
+      html = `
+        <div class="deck-canvas deck-canvas--text">
+          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+          <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
+          <div class="deck-text-card">
+            ${paragraphs
+              .filter(Boolean)
+              .map((p) => `<p class="deck-text-body">${escapeHtml(p)}</p>`)
+              .join("")}
+          </div>
+          ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}
+        </div>
+      `;
     } else if (slide.layout === "image") {
       const isCover = slide.imageFit === "cover";
       const credit = slide.imageCredit || slide.credit || "";
