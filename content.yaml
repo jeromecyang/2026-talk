@@ -52,7 +52,7 @@ sections:
       - label: 印度教與 Holi 的起源
         mode: deck
         deck: 2b-trimurti
-      - label: 馬圖拉/溫達文 Holi 現場實況
+      - label: 馬圖拉/溫達文 Holi 照片集
         mode: album
         folder: ./images/holi
         prefix: holi-
@@ -72,7 +72,11 @@ sections:
       - label: Sapphire (Dance Edit) by Ed Sheeran
         mode: youtube
         href: https://www.youtube.com/watch?v=olyTPWbo_Do
-      - 阿姆利則旅行現場
+      - label: 旁遮普照片集
+        mode: album
+        folder: ./images/punjab
+        prefix: punjab-
+        count: 14
       - label: 印度自助旅行實用建議
         mode: deck
         deck: india-travel-tips
@@ -88,9 +92,16 @@ sections:
       - label: 安地斯文化簡介
         mode: deck
         deck: andes
-      - 從拉巴斯到波多西
-      - 南部三日遊，烏尤尼鹽沼只是前菜
-      - 智利的鐵路巴士
+      - label: 玻利維亞照片集
+        mode: album
+        folder: ./images/bolivia
+        prefix: bolivia-
+        count: 31
+      - label: 智利照片集
+        mode: album
+        folder: ./images/chile
+        prefix: chile-
+        count: 13
       - label: 玻利維亞與智利旅行實用建議
         mode: deck
         deck: bolivia-chile-travel-tips
@@ -103,25 +114,35 @@ sections:
       - label: 霍格華茲特快車場景
         mode: youtube
         href: https://www.youtube.com/watch?v=bX-eJiUHdx8
-      - label: 鐵路終點，轉搭渡輪前往天空島
-        mode: youtube
-        href: https://www.youtube.com/watch?v=xaFT6H1aWMs
-      - 完全只靠大眾運輸玩蘇格蘭高地
+      - label: 完全只靠大眾運輸玩蘇格蘭高地
+        mode: album
+        folder: ./images/scottish-highlands
+        prefix: scottish-highlands-
+        count: 11
       - label: 英格蘭荷蘭德國路線總覽
         mode: map
         href: https://jeromecyang.github.io/itimap/2026-netherlands/
-      - 從英格蘭搭渡輪到荷蘭，再搭臥鋪火車到慕尼黑
+      - label: 從英格蘭搭渡輪到荷蘭，再搭臥鋪火車到慕尼黑
+        mode: album
+        folder: ./images/england-to-netherlands
+        prefix: england-to-netherlands-
+        count: 14
+      - label: 歐洲臥鋪列車路線圖 Back-on-Track.eu
+        mode: map
+        href: https://back-on-track.eu/night-train-map/
 
   - navLabel: 地圖製作示範
     title: 地圖製作示範：如何正確使用 AI 製作地圖（最低限度版）
     items:
       - 用 AI 做地圖，錯了嗎？
-      - 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過
+      - label: 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過
+        mode: deck
+        deck: map-making
 
   - navLabel: 節目製作幕後
     title: 節目製作幕後
     items:
-      - label: 旅行熱炒店是如何製作的？
+      - label: 旅行熱炒店是如何煉成的？
         mode: deck
         deck: 6a-workflow
       - label: 2020-2026年創作回顧

@@ -8,9 +8,9 @@
 #
 # Supported slide layouts:
 #   - bullets  : layout, kicker?, title, items: [{ heading, body }], footer?
-#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition? }]
-#   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?
-#   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition? }], caption?, imageFit?, columns?
+#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }]
+#   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?, imageCredit?
+#   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition?, imageCredit? }], caption?, imageFit?, columns?
 #   - timeline : layout, kicker?, title, legend?: { highlight, regular }, events: [{ month, date, title, detail?, highlight? }]
 #   - workflow : layout, kicker?, title, rowSplit?, steps: [{ title, icon?: pen|mic|wave|upload|globe|mail|sparkle }]
 
@@ -89,16 +89,19 @@ golden-triangle:
       cards:
         - image: https://static.wikia.nocookie.net/mythology/images/1/12/Lord-brahma-mantras.jpg
           imagePosition: center top
+          imageCredit: Mythology Wiki (Fandom)
           tag: 創造者
           title: 梵天 BRAHMA
           body: 四面之神，象徵宇宙的創造與知識起源；但在印度現存專屬神廟極少。
         - image: https://static.wikia.nocookie.net/mythology/images/4/4b/Maha_Vishnu_By_Spectrum1.jpg
           imagePosition: center top
+          imageCredit: Spectrum1 / Mythology Wiki (Fandom)
           tag: 維持者
           title: 毗濕奴 VISHNU
           body: 宇宙秩序的守護者，擁有十大化身（阿凡達，Avatar），深受民間愛戴。
         - image: https://static.wikia.nocookie.net/mythology/images/4/4d/Shiva.jpg
           imagePosition: center top
+          imageCredit: Mythology Wiki (Fandom)
           tag: 毀滅者與再生者
           title: 濕婆 SHIVA
           body: 在毀滅中開啟新循環，兼具苦行者與宇宙舞王的形象，是印度香火最盛的主神之一。
@@ -108,16 +111,19 @@ golden-triangle:
       cards:
         - image: https://static.wikia.nocookie.net/mythology/images/f/f7/Images_%282%29.jpeg
           imagePosition: center top
+          imageCredit: Mythology Wiki (Fandom)
           tag: 第七化身
           title: 羅摩 RAMA
           body: 史詩《羅摩衍那》的主角，象徵正義與理想君主。跟隨者神猴哈奴曼（Hanuman），是西遊記裡孫悟空可能的原型。
         - image: https://static.wikia.nocookie.net/mythology/images/6/6c/220px-Krishna.jpg
           imagePosition: center top
+          imageCredit: Mythology Wiki (Fandom)
           tag: 第八化身
-          title: 克利須拿/奎師那 KRISHNA
+          title: 克利須拿/奎師那/黑天 KRISHNA
           body: 吹笛牧童與《薄伽梵歌》的哲理導師，更是北印度色彩節／侯麗節傳說裡最受喜愛的主角。
         - image: https://upload.wikimedia.org/wikipedia/commons/8/8b/The_Buddha_avatar_of_Vishnu_%286124588399%29.jpg
           imagePosition: center top
+          imageCredit: San Diego Museum of Art / Wikimedia Commons (PD)
           tag: 第九化身
           title: 佛陀 BUDDHA
           body: 釋迦牟尼佛在印度教傳統中被納入毗濕奴的第九化身，展現了印度宗教史上彼此融合與吸收的特色。
@@ -125,10 +131,12 @@ golden-triangle:
     - layout: image
       title: 克利須拿 (Krishna) 與拉達 (Radha) 的愛情故事
       image: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Radha_Syamasundar_Vrindavan_Radhastami_2004.jpg/960px-Radha_Syamasundar_Vrindavan_Radhastami_2004.jpg
+      imageCredit: Sahadeva / Wikimedia Commons (CC BY-SA 3.0)
 
     - layout: image
       title: Holi 名稱的由來：普拉赫拉達 (Prahlada) 與霍麗卡 (Holika)
       image: https://www.hinduamerican.org/wp-content/uploads/2026/02/Prahlada-Holika-story-image-ai-2.webp
+      imageCredit: Hindu American Foundation (hinduamerican.org)
 
 punjab:
   title: 旁遮普，五河之地
@@ -151,11 +159,11 @@ punjab:
           body: 旁遮普人以熱情好客聞名，在加拿大、英國、美國與澳洲皆有龐大社群；發源自當地的彭戈拉舞曲（Bhangra）與旁遮普流行樂更紅遍世界舞台。
 
 6a-workflow:
-  title: 旅行熱炒店是如何製作的？
+  title: 旅行熱炒店是如何煉成的？
   slides:
     - layout: workflow
       kicker: 節目製作幕後
-      title: 旅行熱炒店是如何製作的？
+      title: 旅行熱炒店是如何煉成的？
       steps:
         - title: 企劃與寫稿
           icon: pen
@@ -179,31 +187,38 @@ andes:
       title: 安地斯傳統的三界世界觀
       cards:
         - image: "https://upload.wikimedia.org/wikipedia/commons/6/68/Pachacuteckoricancha.jpg"
+          imageCredit: Martín de Murúa / Wikimedia Commons (PD)
           tag: 主神：太陽 Inti
           title: 上界 HANAN PACHA
           body: 天空與神明居住的世界，涵蓋太陽、月亮與星辰，象徵神聖秩序與天界力量，代表聖獸為安地斯神鷹（Condor）。
         - image: "https://www.chullostravelperu.com/wp-content/uploads/2025/11/APUS-DE-CUSCO.jpg"
+          imageCredit: Chullos Travel Peru (chullostravelperu.com)
           tag: 主神：大地之母 Pachamama
           title: 現世人間 KAY PACHA
           body: 人類與萬物日常生息的世界，連結上界與地底暗界，人們透過祭祀維繫與大地的互惠平衡，代表聖獸為美洲獅（Puma）。
         - image: "https://upload.wikimedia.org/wikipedia/commons/2/26/Diablo_pune%C3%B1o.jpg"
+          imageCredit: Aldoz & Roblespepe / Wikimedia Commons (CC BY-SA 3.0)
           tag: 主神：蘇帕伊 Supay
           title: 地底暗界 UKU PACHA
           body: 位於地表之下的幽暗世界，是祖先靈魂、礦脈、泉源與未萌發生命的歸處，代表聖獸為巨蛇（Amaru）。
     - layout: image
       title: 主要的前印加文明分佈
       image: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Late-intermediate-peru.png/960px-Late-intermediate-peru.png
+      imageCredit: Zenyu / Wikimedia Commons (Public Domain)
     - layout: image
       title: 印加帝國疆域與行政區劃
       image: https://upload.wikimedia.org/wikipedia/commons/4/44/Inca_Empire_South_America.png
+      imageCredit: EuroHistoryTeacher / Wikimedia Commons (CC BY-SA 3.0)
     - layout: cards
       title: 安地斯傳統樂器
       cards:
         - image: "https://upload.wikimedia.org/wikipedia/commons/b/be/Quena01.jpg"
+          imageCredit: Jordi Coll Costa / Wikimedia Commons (CC BY-SA 3.0)
           tag: 六孔直笛・主旋律
           title: 蓋納笛 QUENA
           body: 源自前印加時期的六孔直笛，音色空靈、宛如人聲歌唱，常擔綱前奏與間奏的主旋律。殖民時期未曾消失，至今仍常與吉他、鼓一起出現在拉巴斯街頭樂團中。
         - image: "https://cdn.shopify.com/s/files/1/0775/5035/4477/files/Musician_holding_bamboo_pan_flute_2K_20260920150843.jpg"
+          imageCredit: Shopify CDN (cdn.shopify.com)
           tag: 安地斯排笛・和聲靈魂
           title: 排笛 ZAMPOÑA（SIKU）
           body: 同樣承襲自前印加時代的傳統排笛，與蓋納笛交織出最具辨識度的安地斯樂聲；不僅與西班牙傳入的吉他融合共生，也是玻利維亞名曲《Llorando Se Fue》紅遍全球的經典旋律來源。
@@ -211,14 +226,17 @@ andes:
       title: Cholita 喬麗塔文化
       cards:
         - image: "https://visitsouthamerica.co/wp-content/uploads/2023/06/Tarabuco-4.jpg"
+          imageCredit: Visit South America (visitsouthamerica.co)
           tag: 歷史與身份認同
           title: 傳統服飾與平權翻轉
           body: 說著艾馬拉語或克丘亞語的玻利維亞原住民女性，以圓頂硬帽（Bombín）、多層百褶裙（Pollera）、繡花披肩與雙辮聞名。曾長期遭社會歧視，2009 年法案後翻轉為文化驕傲，並跨足市議員、主播與商業領域。
         - image: "https://www.washingtonpost.com/news/in-sight/wp-content/uploads/sites/35/2015/02/2-CholitasLuchadoras.jpg"
+          imageCredit: Eduardo Leal / The Washington Post
           tag: 打破刻板印象
           title: 摔角手與 6000m 登山家
           body: 身穿厚重百褶裙登上摔角擂台（Cholitas Luchadoras），更組成技術攀登團隊（Cholitas Escaladoras）以傳統織布背負裝備，先後登頂 Huayna Potosí、南美最高峰阿空加瓜山與白朗峰，下一站直指聖母峰。
         - image: "https://cdn.sanity.io/images/o4aog1mm/production/b25b4ae91dce806022f5b06809209eca8c1b825a-2485x3728.jpg"
+          imageCredit: Sanity CDN (cdn.sanity.io)
           tag: 都市新富階級
           title: CHOLET 奇幻豪宅
           body: 結合 Chola 與 Chalet（別墅）的拉巴斯街頭地標，外觀大膽融入變形金剛、鋼鐵人、藍寶堅尼與梅西等元素；不少屋主正是晉身都市新富階級的喬麗塔，展現自給自足的主導力量。
@@ -264,3 +282,20 @@ bolivia-chile-travel-tips:
       items:
         - heading: 玻利維亞與智利的交通方式
           body: 玻利維亞境內搭乘長途巴士，智利境內搭乘長途巴士或火車，跨境搭乘長途巴士
+
+map-making:
+  title: 想要做一張基本（最低限度）正確的地圖，這三件事情請不要略過
+  slides:
+    - layout: cards
+      kicker: 地圖製作示範
+      title: 想要做一張基本正確的地圖，這三件事請不要略過
+      cards:
+        - tag: 01 · 資料來源
+          title: 正確可靠的地理資料
+          body: 不要讓 AI 憑印象畫輪廓或猜座標，務必採用真實且可靠的地理圖資（如 Natural Earth、OpenStreetMap、GeoJSON／Shapefile），確保國界、海岸線與地點座標準確無誤。
+        - tag: 02 · 座標投影
+          title: 合適的地圖投影法
+          body: 地球是球面，直接把經緯度當成平面座標會造成嚴重變形；依涵蓋範圍與呈現目的挑選合適投影（如全球等面積 Equal Earth、區域等角或等距投影），避免面積與形狀失真。
+        - tag: 03 · 尺度取捨
+          title: 符合呈現的幾何簡化
+          body: 配合地圖比例尺與呈現載具，適度簡化線條與多邊形頂點（如 Douglas-Peucker、Visvalingam 演算法或 TopoJSON），兼顧視覺清晰、載入效能與關鍵地理輪廓。

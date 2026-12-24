@@ -183,8 +183,9 @@
           <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
           <div class="deck-cards${colsClass}">
             ${cards
-              .map(
-                (c) => `
+              .map((c) => {
+                const credit = c.imageCredit || c.credit || "";
+                return `
                 <div class="deck-card">
                   ${
                     c.image
@@ -194,6 +195,7 @@
                              alt="${escapeHtml(c.imageAlt || c.title || "")}"
                              style="${c.imageFit ? `object-fit:${escapeHtml(c.imageFit)};` : ""}${c.imagePosition ? `object-position:${escapeHtml(c.imagePosition)};` : ""}"
                            />
+                           ${credit ? `<span class="deck-media-credit" title="${escapeHtml(credit)}">${escapeHtml(credit)}</span>` : ""}
                          </div>`
                       : ""
                   }
@@ -201,8 +203,8 @@
                   <h3 class="deck-card-title">${escapeHtml(c.title)}</h3>
                   <p class="deck-card-body">${escapeHtml(c.body)}</p>
                 </div>
-              `
-              )
+              `;
+              })
               .join("")}
           </div>
         </div>
@@ -229,6 +231,7 @@
       `;
     } else if (slide.layout === "image") {
       const isCover = slide.imageFit === "cover";
+      const credit = slide.imageCredit || slide.credit || "";
       html = `
         <div class="deck-canvas deck-canvas--image">
           <div class="deck-image-frame ${isCover ? "deck-image-frame--cover" : ""}">
@@ -247,19 +250,21 @@
               : ""
           }
           ${slide.caption ? `<div class="deck-image-caption">${escapeHtml(slide.caption)}</div>` : ""}
+          ${credit ? `<div class="deck-image-credit">圖片來源：${escapeHtml(credit)}</div>` : ""}
         </div>
       `;
     } else if (slide.layout === "gallery") {
       const rawImages = Array.isArray(slide.images) ? slide.images : [];
       const items = rawImages.map((entry, idx) =>
         typeof entry === "string"
-          ? { image: entry, caption: "", imageAlt: "", imageFit: "", imagePosition: "", idx }
+          ? { image: entry, caption: "", imageAlt: "", imageFit: "", imagePosition: "", imageCredit: "", idx }
           : {
               image: (entry && (entry.image || entry.src)) || "",
               caption: (entry && entry.caption) || "",
               imageAlt: (entry && entry.imageAlt) || "",
               imageFit: (entry && entry.imageFit) || "",
               imagePosition: (entry && entry.imagePosition) || "",
+              imageCredit: (entry && (entry.imageCredit || entry.credit)) || "",
               idx,
             }
       );
@@ -290,6 +295,7 @@
               />
             </div>
             ${zoomedItem.caption ? `<div class="deck-image-caption">${escapeHtml(zoomedItem.caption)}</div>` : ""}
+            ${zoomedItem.imageCredit ? `<div class="deck-image-credit">圖片來源：${escapeHtml(zoomedItem.imageCredit)}</div>` : ""}
           </div>
         `;
       } else {
@@ -329,6 +335,7 @@
                            alt="${escapeHtml(item.imageAlt || item.caption || slide.title || "")}"
                            style="${imgStyle}"
                          />
+                         ${item.imageCredit ? `<span class="deck-media-credit" title="${escapeHtml(item.imageCredit)}">${escapeHtml(item.imageCredit)}</span>` : ""}
                        </button>`
                     : `<div class="deck-gallery-media deck-gallery-media--placeholder"><span>圖片 ${item.idx + 1}</span></div>`;
                   return `
@@ -341,6 +348,7 @@
                 .join("")}
             </div>
             ${slide.caption ? `<div class="deck-image-caption">${escapeHtml(slide.caption)}</div>` : ""}
+            ${slide.imageCredit || slide.credit ? `<div class="deck-image-credit">圖片來源：${escapeHtml(slide.imageCredit || slide.credit)}</div>` : ""}
           </div>
         `;
       }
