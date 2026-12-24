@@ -42,7 +42,7 @@ sections:
         href: ./images/my-indian-dance.jpg
       - label: 2024年排燈節 Diwali 表演實況
         mode: youtube
-        href: https://www.youtube.com/watch?v=bD74Q3AzU7A
+        href: https://www.youtube.com/watch?v=bD74Q3AzU7A&t=158s
       - label: 路線總覽
         mode: map
         href: https://jeromecyang.github.io/itimap/2026-india/
@@ -65,13 +65,13 @@ sections:
         deck: punjab
       - label: Tunak Tunak Tun by Daler Mehndi (1998)，俗稱印度F4
         mode: youtube
-        href: https://www.youtube.com/watch?v=92ydUdqWE1g&t=27s
+        href: https://www.youtube.com/watch?v=92ydUdqWE1g&t=74s
       - label: G.O.A.T. by Diljit Dosanjh (Live at Coachella 2023)
         mode: youtube
-        href: https://www.youtube.com/watch?v=o0QGw1LZpxM
+        href: https://www.youtube.com/watch?v=o0QGw1LZpxM&t=60s
       - label: Sapphire (Dance Edit) by Ed Sheeran
         mode: youtube
-        href: https://www.youtube.com/watch?v=olyTPWbo_Do
+        href: https://www.youtube.com/watch?v=olyTPWbo_Do&t=82s
       - label: 旁遮普照片集
         mode: album
         folder: ./images/punjab
