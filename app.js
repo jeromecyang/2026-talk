@@ -201,7 +201,7 @@
                   }
                   ${c.tag ? `<span class="deck-card-tag">${escapeHtml(c.tag)}</span>` : ""}
                   <h3 class="deck-card-title">${escapeHtml(c.title)}</h3>
-                  <p class="deck-card-body">${escapeHtml(c.body)}</p>
+                  ${c.body ? `<p class="deck-card-body">${escapeHtml(c.body)}</p>` : ""}
                 </div>
               `;
               })
@@ -269,6 +269,36 @@
             ${paragraphs
               .filter(Boolean)
               .map((p) => `<p class="deck-text-body">${escapeHtml(p)}</p>`)
+              .join("")}
+          </div>
+          ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}
+        </div>
+      `;
+    } else if (slide.layout === "compare") {
+      const rows = Array.isArray(slide.rows) ? slide.rows : [];
+      const hasHeaders = Boolean(slide.leftLabel || slide.rightLabel);
+      html = `
+        <div class="deck-canvas deck-canvas--compare">
+          ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+          <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
+          <div class="deck-compare-card">
+            ${
+              hasHeaders
+                ? `<div class="deck-compare-row deck-compare-row--head">
+                     <div class="deck-compare-col deck-compare-col--left">${escapeHtml(slide.leftLabel || "")}</div>
+                     <div class="deck-compare-col deck-compare-col--right">${escapeHtml(slide.rightLabel || "")}</div>
+                   </div>`
+                : ""
+            }
+            ${rows
+              .map(
+                (r) => `
+                <div class="deck-compare-row">
+                  <div class="deck-compare-col deck-compare-col--left">${escapeHtml(r.left)}</div>
+                  <div class="deck-compare-col deck-compare-col--right">${escapeHtml(r.right)}</div>
+                </div>
+              `
+              )
               .join("")}
           </div>
           ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}

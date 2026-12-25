@@ -9,7 +9,8 @@
 # Supported slide layouts:
 #   - bullets  : layout, kicker?, title, items: [{ heading, body }], image?, imageAlt?, imageFit?, imagePosition?, imageCaption?, imageCredit?, footer?
 #   - text     : layout, kicker?, title, body (string | string[]), footer?
-#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }]
+#   - compare  : layout, kicker?, title, leftLabel?, rightLabel?, rows: [{ left, right }], footer?
+#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body?, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }]
 #   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?, imageCredit?
 #   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition?, imageCredit? }], caption?, imageFit?, columns?
 #   - timeline : layout, kicker?, title, legend?: { highlight, regular }, events: [{ month, date, title, detail?, highlight? }]
@@ -184,6 +185,41 @@ punjab:
           icon: mail
         - title: 實驗性 AI 功能
           icon: sparkle
+
+studio:
+  title: 錄音空間進化史
+  slides:
+    - layout: cards
+      kicker: 節目製作幕後
+      title: 錄音空間進化史
+      cards:
+        - image: ./images/studio-1.png
+          imagePosition: center center
+          title: 錄音室 1.0
+        - image: ./images/studio-2.png
+          imagePosition: center center
+          title: 錄音室 2.0
+        - image: ./images/studio-3.jpg
+          imagePosition: center 20%
+          title: 錄音室 3.0
+
+llorando-se-fue:
+  title: Llorando Se Fue 歌詞翻譯
+  slides:
+    - layout: compare
+      kicker: Los Kjarkas (1981) · 玻利維亞
+      title: Llorando Se Fue 歌詞對照
+      leftLabel: 西班牙文原文（Español）
+      rightLabel: 中文翻譯
+      rows:
+        - left: Llorando se fue
+          right: 她流著淚離去了
+        - left: Y me dejó solo sin su amor
+          right: 留下我獨自一人，失去了她的愛
+        - left: Sola estará, recordando este amor
+          right: 她將會是孤單的，回憶著這份愛
+        - left: Que el tiempo no puede borrar
+          right: 這份連時間都無法抹滅的愛
 
 andes:
   title: 安地斯文化簡介

@@ -86,6 +86,9 @@ sections:
       - label: 最有名的玻利維亞歌曲 Llorando Se Fue by Los Kjarkas (1981)
         mode: youtube
         href: https://www.youtube.com/watch?v=k69DmYvUPD8
+      - label: Llorando Se Fue 歌詞翻譯
+        mode: deck
+        deck: llorando-se-fue
       - label: 路線總覽
         mode: map
         href: https://jeromecyang.github.io/itimap/2026-bolivia-chile/
@@ -159,6 +162,9 @@ sections:
       - label: 旅行熱炒店是如何煉成的？
         mode: deck
         deck: 6a-workflow
+      - label: 錄音空間進化史
+        mode: deck
+        deck: studio
       - label: 2020-2026年創作回顧
         mode: html-page
         href: ./slides/travelwok-podcast-analytics.html
@@ -169,6 +175,9 @@ sections:
       - label: 抽選聽眾問題
         mode: html-page
         href: ./slides/07a-qa-picker.html
+      - 現場開放提問
+      - 介紹本年度明信片與紀念章
+      - 活動紀錄拍照
 
   - type: closing
     navLabel: 結語
