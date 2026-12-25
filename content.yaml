@@ -92,6 +92,12 @@ sections:
       - label: 安地斯文化簡介
         mode: deck
         deck: andes
+      - label: 拉巴斯現代商場裡的傳統音樂
+        mode: youtube
+        href: https://www.youtube.com/watch?v=K-P5YymIYs4
+      - label: 波多西的礦坑內部
+        mode: youtube
+        href: https://www.youtube.com/watch?v=VrHZGKOmyY8
       - label: 玻利維亞照片集
         mode: album
         folder: ./images/bolivia
@@ -102,6 +108,12 @@ sections:
         folder: ./images/chile
         prefix: chile-
         count: 13
+      - label: 智利中部谷地的葡萄種植
+        mode: youtube
+        href: https://www.youtube.com/watch?v=lYrDLZbrhd8
+      - label: 智利鐵路巴士沿線所見
+        mode: youtube
+        href: https://www.youtube.com/watch?v=7C2txZsdaH0
       - label: 玻利維亞與智利旅行實用建議
         mode: deck
         deck: bolivia-chile-travel-tips
