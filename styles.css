@@ -736,6 +736,46 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+
+.deck-card.deck-focus-item {
+  cursor: pointer;
+}
+
+.deck-card.deck-focus-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--sec-accent-border);
+  box-shadow: 0 8px 20px rgba(26, 25, 24, 0.08);
+}
+
+.deck-card.deck-focus-item:focus-visible {
+  outline: 2px solid var(--sec-accent);
+  outline-offset: 2px;
+}
+
+.deck-cards.has-focus .deck-card:not(.is-active) {
+  opacity: 0.34;
+  filter: saturate(0.75);
+  box-shadow: none;
+  transform: scale(0.985);
+}
+
+.deck-cards.has-focus .deck-card:not(.is-active):hover {
+  opacity: 0.78;
+  filter: none;
+  transform: translateY(-1px);
+}
+
+.deck-card.is-active {
+  border-color: var(--sec-accent);
+  box-shadow: 0 12px 28px rgba(26, 25, 24, 0.13), 0 0 0 1px var(--sec-accent);
+  transform: translateY(-4px) scale(1.015);
 }
 
 .deck-card-media {
@@ -809,8 +849,50 @@ footer {
 .deck-bullet {
   background: #ffffff;
   border: 1px solid var(--border);
+  border-left: 3px solid transparent;
   border-radius: 10px;
   padding: 16px 20px;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.deck-bullet.deck-focus-item {
+  cursor: pointer;
+}
+
+.deck-bullet.deck-focus-item:hover {
+  border-color: var(--sec-accent-border);
+  border-left-color: var(--sec-accent);
+  transform: translateX(2px);
+}
+
+.deck-bullet.deck-focus-item:focus-visible {
+  outline: 2px solid var(--sec-accent);
+  outline-offset: 2px;
+}
+
+.deck-bullets.has-focus .deck-bullet:not(.is-active) {
+  opacity: 0.34;
+  box-shadow: none;
+}
+
+.deck-bullets.has-focus .deck-bullet:not(.is-active):hover {
+  opacity: 0.8;
+}
+
+.deck-bullet.is-active {
+  border-color: var(--sec-accent-border);
+  border-left: 4px solid var(--sec-accent);
+  box-shadow: 0 8px 22px rgba(26, 25, 24, 0.10);
+  transform: translateX(4px);
+}
+
+.deck-bullet.is-active .deck-bullet-h {
+  color: var(--sec-accent);
 }
 
 .deck-bullet-h {

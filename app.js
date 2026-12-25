@@ -161,17 +161,37 @@
   let itemConfigMap = new Map();
   let activeDeck = null;
   let activeSlideIdx = 0;
-  let activeWorkflowStep = -1;
+  let activeFocusIdx = -1;
   let activeGalleryIdx = -1;
   let activeAlbum = null;
   let activeAlbumIdx = 0;
   let activeAlbumGrid = false;
   let lastTriggerEl = null;
 
+  function getFocusableCount(slide) {
+    if (!slide || slide.focus === false) return 0;
+    if (slide.layout === "workflow") return Array.isArray(slide.steps) ? slide.steps.length : 0;
+    if (slide.layout === "cards") return Array.isArray(slide.cards) ? slide.cards.length : 0;
+    if (slide.layout === "bullets") return Array.isArray(slide.items) ? slide.items.length : 0;
+    return 0;
+  }
+
+  function applySlideFocus() {
+    const group = stage.querySelector("[data-focus-group]");
+    if (!group) return;
+    group.classList.toggle("has-focus", activeFocusIdx !== -1);
+    group.querySelectorAll("[data-focus-idx]").forEach((el) => {
+      const isActive = Number(el.dataset.focusIdx) === activeFocusIdx;
+      el.classList.toggle("is-active", isActive);
+      el.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
+
   function renderDeckSlide() {
     if (!activeDeck || !activeDeck.slides?.length) return;
     const slides = activeDeck.slides;
     const slide = slides[activeSlideIdx];
+    const focusEnabled = getFocusableCount(slide) > 0;
 
     let html = "";
     if (slide.layout === "cards") {
@@ -181,12 +201,16 @@
         <div class="deck-canvas">
           ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
           <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
-          <div class="deck-cards${colsClass}">
+          <div class="deck-cards${colsClass}${focusEnabled && activeFocusIdx !== -1 ? " has-focus" : ""}"${focusEnabled ? " data-focus-group" : ""}>
             ${cards
-              .map((c) => {
+              .map((c, idx) => {
                 const credit = c.imageCredit || c.credit || "";
+                const isActive = focusEnabled && idx === activeFocusIdx;
+                const focusAttrs = focusEnabled
+                  ? ` data-focus-idx="${idx}" role="button" tabindex="0" aria-pressed="${isActive ? "true" : "false"}"`
+                  : "";
                 return `
-                <div class="deck-card">
+                <div class="deck-card${focusEnabled ? " deck-focus-item" : ""}${isActive ? " is-active" : ""}"${focusAttrs}>
                   ${
                     c.image
                       ? `<div class="deck-card-media">
@@ -215,16 +239,20 @@
       const imgFit = slide.imageFit || "contain";
       const imgStyle = `object-fit:${escapeHtml(imgFit)};${slide.imagePosition ? `object-position:${escapeHtml(slide.imagePosition)};` : ""}`;
       const bulletsHtml = `
-        <ul class="deck-bullets">
+        <ul class="deck-bullets${focusEnabled && activeFocusIdx !== -1 ? " has-focus" : ""}"${focusEnabled ? " data-focus-group" : ""}>
           ${(slide.items || [])
-            .map(
-              (item) => `
-              <li class="deck-bullet">
+            .map((item, idx) => {
+              const isActive = focusEnabled && idx === activeFocusIdx;
+              const focusAttrs = focusEnabled
+                ? ` data-focus-idx="${idx}" role="button" tabindex="0" aria-pressed="${isActive ? "true" : "false"}"`
+                : "";
+              return `
+              <li class="deck-bullet${focusEnabled ? " deck-focus-item" : ""}${isActive ? " is-active" : ""}"${focusAttrs}>
                 <div class="deck-bullet-h">${escapeHtml(item.heading)}</div>
                 <div class="deck-bullet-b">${escapeHtml(item.body)}</div>
               </li>
-            `
-            )
+            `;
+            })
             .join("")}
         </ul>
       `;
@@ -632,10 +660,10 @@
               (step, pos) => `
               <div class="deck-wf-item">
                 <button
-                  class="deck-wf-step ${step.idx === activeWorkflowStep ? "is-active" : ""}"
+                  class="deck-wf-step ${step.idx === activeFocusIdx ? "is-active" : ""}"
                   type="button"
-                  data-wf-idx="${step.idx}"
-                  aria-pressed="${step.idx === activeWorkflowStep ? "true" : "false"}"
+                  data-focus-idx="${step.idx}"
+                  aria-pressed="${step.idx === activeFocusIdx ? "true" : "false"}"
                 >
                   <span class="deck-wf-num">${escapeHtml(step.num)}</span>
                   <span class="deck-wf-icon-wrap">${step.iconSvg}</span>
@@ -655,7 +683,7 @@
             ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
             ${slide.title ? `<h2 class="deck-heading">${escapeHtml(slide.title)}</h2>` : ""}
           </div>
-          <div class="deck-wf-wrap ${activeWorkflowStep !== -1 ? "has-focus" : ""}">
+          <div class="deck-wf-wrap ${activeFocusIdx !== -1 ? "has-focus" : ""}" data-focus-group>
             ${renderWfRow(row1)}
             ${row2.length ? downSvg + renderWfRow(row2) : ""}
           </div>
@@ -669,15 +697,23 @@
 
     stage.innerHTML = html;
 
-    if (slide.layout === "workflow") {
-      stage.querySelectorAll(".deck-wf-step").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const clicked = Number(btn.dataset.wfIdx);
-          activeWorkflowStep = activeWorkflowStep === clicked ? -1 : clicked;
-          renderDeckSlide();
+    if (focusEnabled) {
+      stage.querySelectorAll("[data-focus-idx]").forEach((el) => {
+        const toggle = () => {
+          const clicked = Number(el.dataset.focusIdx);
+          activeFocusIdx = activeFocusIdx === clicked ? -1 : clicked;
+          applySlideFocus();
+        };
+        el.addEventListener("click", toggle);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            toggle();
+          }
         });
       });
-    } else if (slide.layout === "gallery") {
+    }
+    if (slide.layout === "gallery") {
       stage.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
           activeGalleryIdx = Number(btn.dataset.galleryIdx);
@@ -719,7 +755,7 @@
     deckDots.querySelectorAll(".deck-dot").forEach((dot) => {
       dot.addEventListener("click", () => {
         activeSlideIdx = Number(dot.dataset.slide);
-        activeWorkflowStep = -1;
+        activeFocusIdx = -1;
         activeGalleryIdx = -1;
         renderDeckSlide();
       });
@@ -1050,7 +1086,7 @@
     lastTriggerEl = link;
     activeDeck = null;
     activeSlideIdx = 0;
-    activeWorkflowStep = -1;
+    activeFocusIdx = -1;
     activeGalleryIdx = -1;
     activeAlbum = null;
     activeAlbumIdx = 0;
@@ -1167,7 +1203,7 @@
   deckPrevBtn.addEventListener("click", () => {
     if (activeDeck && activeSlideIdx > 0) {
       activeSlideIdx--;
-      activeWorkflowStep = -1;
+      activeFocusIdx = -1;
       activeGalleryIdx = -1;
       renderDeckSlide();
     }
@@ -1176,7 +1212,7 @@
   deckNextBtn.addEventListener("click", () => {
     if (activeDeck && activeSlideIdx < activeDeck.slides.length - 1) {
       activeSlideIdx++;
-      activeWorkflowStep = -1;
+      activeFocusIdx = -1;
       activeGalleryIdx = -1;
       renderDeckSlide();
     }
@@ -1217,43 +1253,48 @@
       }
     } else if (activeDeck) {
       const currentSlide = activeDeck.slides?.[activeSlideIdx];
-      const isWorkflow = currentSlide && currentSlide.layout === "workflow";
-      const wfLen = isWorkflow && Array.isArray(currentSlide.steps) ? currentSlide.steps.length : 0;
+      const focusCount = getFocusableCount(currentSlide);
 
-      if (isWorkflow && (e.key === "0" || e.key.toLowerCase() === "a")) {
-        activeWorkflowStep = -1;
-        renderDeckSlide();
-      } else if (isWorkflow && /^[1-9]$/.test(e.key)) {
+      if (focusCount > 0 && (e.key === "0" || e.key.toLowerCase() === "a")) {
+        activeFocusIdx = -1;
+        applySlideFocus();
+      } else if (focusCount > 0 && /^[1-9]$/.test(e.key)) {
         const n = Number(e.key) - 1;
-        if (n < wfLen) {
-          activeWorkflowStep = n;
-          renderDeckSlide();
+        if (n < focusCount) {
+          activeFocusIdx = n;
+          applySlideFocus();
         }
       } else if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
         e.preventDefault();
         if (currentSlide?.layout === "gallery" && activeGalleryIdx !== -1) {
           stepGalleryZoom(currentSlide, 1);
-        } else if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
-          activeWorkflowStep = activeWorkflowStep >= wfLen - 1 ? -1 : activeWorkflowStep + 1;
-          renderDeckSlide();
+        } else if (focusCount > 0 && activeFocusIdx < focusCount - 1) {
+          activeFocusIdx++;
+          applySlideFocus();
         } else if (activeSlideIdx < activeDeck.slides.length - 1) {
           activeSlideIdx++;
-          activeWorkflowStep = -1;
+          activeFocusIdx = -1;
           activeGalleryIdx = -1;
           renderDeckSlide();
+        } else if (focusCount > 0 && activeFocusIdx >= focusCount - 1) {
+          activeFocusIdx = -1;
+          applySlideFocus();
         }
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault();
         if (currentSlide?.layout === "gallery" && activeGalleryIdx !== -1) {
           stepGalleryZoom(currentSlide, -1);
-        } else if (isWorkflow && activeDeck.slides.length === 1 && wfLen > 0) {
-          activeWorkflowStep = activeWorkflowStep <= -1 ? wfLen - 1 : activeWorkflowStep - 1;
-          renderDeckSlide();
+        } else if (focusCount > 0 && activeFocusIdx >= 0) {
+          activeFocusIdx--;
+          applySlideFocus();
         } else if (activeSlideIdx > 0) {
           activeSlideIdx--;
-          activeWorkflowStep = -1;
+          activeFocusIdx = -1;
           activeGalleryIdx = -1;
           renderDeckSlide();
+        } else if (focusCount > 0 && activeDeck.slides.length === 1) {
+          activeFocusIdx = focusCount - 1;
+          applySlideFocus();
         }
       }
     }

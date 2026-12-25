@@ -7,10 +7,10 @@
 #      deck: 2b-trimurti
 #
 # Supported slide layouts:
-#   - bullets  : layout, kicker?, title, items: [{ heading, body }], image?, imageAlt?, imageFit?, imagePosition?, imageCaption?, imageCredit?, footer?
+#   - bullets  : layout, kicker?, title, items: [{ heading, body }], image?, imageAlt?, imageFit?, imagePosition?, imageCaption?, imageCredit?, focus?, footer?
 #   - text     : layout, kicker?, title, body (string | string[]), footer?
 #   - compare  : layout, kicker?, title, leftLabel?, rightLabel?, rows: [{ left, right }], footer?
-#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body?, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }]
+#   - cards    : layout, kicker?, title, cards: [{ tag?, title, body?, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }], focus?
 #   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?, imageCredit?
 #   - gallery  : layout, kicker?, title?, images: [url | { image, caption?, imageAlt?, imageFit?, imagePosition?, imageCredit? }], caption?, imageFit?, columns?
 #   - timeline : layout, kicker?, title, legend?: { highlight, regular }, events: [{ month, date, title, detail?, highlight? }]
