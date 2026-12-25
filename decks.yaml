@@ -7,7 +7,7 @@
 #      deck: 2b-trimurti
 #
 # Supported slide layouts:
-#   - bullets  : layout, kicker?, title, items: [{ heading, body }], footer?
+#   - bullets  : layout, kicker?, title, items: [{ heading, body }], image?, imageAlt?, imageFit?, imagePosition?, imageCaption?, imageCredit?, footer?
 #   - text     : layout, kicker?, title, body (string | string[]), footer?
 #   - cards    : layout, kicker?, title, cards: [{ tag?, title, body, image?, imageAlt?, imageFit?, imagePosition?, imageCredit? }]
 #   - image    : layout, kicker?, title?, image, caption?, imageFit?, imagePosition?, imageCredit?
@@ -149,6 +149,10 @@ punjab:
     - layout: bullets
       kicker: 旁遮普，五河之地
       title: 認識旁遮普人與錫克教徒
+      image: https://miro.medium.com/v2/resize:fit:794/format:webp/1*affSZJsO2Npe8MuhlEFdqA.jpeg
+      imageAlt: 錫克教五K（Kesh、Kangha、Kara、Kachera、Kirpan）示意圖
+      imageFit: contain
+      imageCredit: Medium (miro.medium.com)
       items:
         - heading: 旁遮普人（Punjabis）≠ 錫克教徒
           body: 旁遮普是跨國界的地理與語言文化族群：巴基斯坦側的旁遮普人多信奉伊斯蘭教，印度旁遮普邦則以錫克教徒與印度教徒為主。

@@ -210,22 +210,52 @@
         </div>
       `;
     } else if (slide.layout === "bullets") {
+      const hasImage = Boolean(slide.image);
+      const credit = slide.imageCredit || slide.credit || "";
+      const imgFit = slide.imageFit || "contain";
+      const imgStyle = `object-fit:${escapeHtml(imgFit)};${slide.imagePosition ? `object-position:${escapeHtml(slide.imagePosition)};` : ""}`;
+      const bulletsHtml = `
+        <ul class="deck-bullets">
+          ${(slide.items || [])
+            .map(
+              (item) => `
+              <li class="deck-bullet">
+                <div class="deck-bullet-h">${escapeHtml(item.heading)}</div>
+                <div class="deck-bullet-b">${escapeHtml(item.body)}</div>
+              </li>
+            `
+            )
+            .join("")}
+        </ul>
+      `;
+      const mediaHtml = hasImage
+        ? `
+          <figure class="deck-bullets-media">
+            <div class="deck-bullets-media-frame${imgFit === "cover" ? " is-cover" : ""}">
+              <img
+                src="${escapeHtml(slide.image)}"
+                alt="${escapeHtml(slide.imageAlt || slide.imageCaption || slide.title || "")}"
+                style="${imgStyle}"
+              />
+            </div>
+            ${slide.imageCaption ? `<figcaption class="deck-image-caption">${escapeHtml(slide.imageCaption)}</figcaption>` : ""}
+            ${credit ? `<div class="deck-image-credit">圖片來源：${escapeHtml(credit)}</div>` : ""}
+          </figure>
+        `
+        : "";
+
       html = `
-        <div class="deck-canvas">
+        <div class="deck-canvas${hasImage ? " deck-canvas--bullets-split" : ""}">
           ${slide.kicker ? `<div class="deck-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
           <h2 class="deck-heading">${escapeHtml(slide.title)}</h2>
-          <ul class="deck-bullets">
-            ${(slide.items || [])
-              .map(
-                (item) => `
-                <li class="deck-bullet">
-                  <div class="deck-bullet-h">${escapeHtml(item.heading)}</div>
-                  <div class="deck-bullet-b">${escapeHtml(item.body)}</div>
-                </li>
-              `
-              )
-              .join("")}
-          </ul>
+          ${
+            hasImage
+              ? `<div class="deck-bullets-split">
+                   ${bulletsHtml}
+                   ${mediaHtml}
+                 </div>`
+              : bulletsHtml
+          }
           ${slide.footer ? `<div class="deck-footer-note">${escapeHtml(slide.footer)}</div>` : ""}
         </div>
       `;
