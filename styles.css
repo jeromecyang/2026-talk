@@ -283,8 +283,22 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px 28px;
+  overflow: hidden;
   box-shadow: var(--shadow-card);
+}
+
+.text-section-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.text-section-content {
+  padding: 24px 28px;
+}
+
+.text-section-banner + .text-section-content {
+  border-top: 1px solid var(--border);
 }
 
 .text-section-title {
@@ -2280,9 +2294,12 @@ footer {
     gap: 14px;
   }
 
-  .section-card,
-  .text-section-card {
+  .section-card {
     padding: 16px 16px 18px;
+  }
+
+  .text-section-content {
+    padding: 16px 18px 18px;
   }
 
   .section-header {

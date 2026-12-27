@@ -790,14 +790,28 @@
       const ext = String(item.ext || "jpg").replace(/^\./, "");
       const pad = item.pad != null ? Number(item.pad) : 2;
       const captions = Array.isArray(item.captions) ? item.captions : [];
-      return Array.from({ length: count }, (_, idx) => {
-        const numStr = String(idx + 1).padStart(pad, "0");
-        return {
-          src: `${folder}/${prefix}${numStr}.${ext}`,
+      const excludeList = Array.isArray(item.exclude) ? item.exclude : [];
+      const excludedNums = new Set(
+        excludeList
+          .map((v) => Number(v))
+          .filter((n) => Number.isFinite(n))
+      );
+      const excludedNames = new Set(excludeList.map((v) => String(v).trim()));
+      const photos = [];
+      for (let idx = 0; idx < count; idx++) {
+        const num = idx + 1;
+        const numStr = String(num).padStart(pad, "0");
+        const filename = `${prefix}${numStr}.${ext}`;
+        if (excludedNums.has(num) || excludedNames.has(numStr) || excludedNames.has(filename)) {
+          continue;
+        }
+        photos.push({
+          src: `${folder}/${filename}`,
           caption: captions[idx] || "",
-          index: idx + 1,
-        };
-      });
+          index: photos.length + 1,
+        });
+      }
+      return photos;
     }
     return [];
   }
@@ -1407,13 +1421,26 @@
           const titleId = `${sec.id}-title`;
           if (sec.type === "text") {
             const paragraphs = Array.isArray(sec.body) ? sec.body : sec.body ? [sec.body] : [];
+            const hasBanner = Boolean(sec.banner);
+            const hasContent = Boolean(sec.title || paragraphs.length);
             return `
-              <section class="text-section-card" id="${escapeHtml(sec.id)}"${sec.title ? ` aria-labelledby="${escapeHtml(titleId)}"` : ""}>
-                ${sec.title ? `<h2 class="text-section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>` : ""}
+              <section class="text-section-card${hasBanner ? " text-section-card--has-banner" : ""}" id="${escapeHtml(sec.id)}"${sec.title ? ` aria-labelledby="${escapeHtml(titleId)}"` : ""}>
                 ${
-                  paragraphs.length
-                    ? `<div class="text-section-body">
-                         ${paragraphs.filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+                  hasBanner
+                    ? `<img class="text-section-banner" src="${escapeHtml(sec.banner)}" alt="${escapeHtml(sec.bannerAlt || sec.title || "")}" />`
+                    : ""
+                }
+                ${
+                  hasContent
+                    ? `<div class="text-section-content">
+                         ${sec.title ? `<h2 class="text-section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>` : ""}
+                         ${
+                           paragraphs.length
+                             ? `<div class="text-section-body">
+                                  ${paragraphs.filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+                                </div>`
+                             : ""
+                         }
                        </div>`
                     : ""
                 }

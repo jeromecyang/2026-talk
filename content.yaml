@@ -29,7 +29,8 @@ footer:
 
 sections:
   - type: text
-    title: 歡迎各位來到活動現場！
+    banner: ./images/banner.png
+    bannerAlt: 休息之後，繼續前進 — 旅行熱炒店 2026/2027 年講座與聽友小聚
     body:
       - 歡迎來到《旅行熱炒店》2026 / 2027 年講座與聽友小聚！後面有紀念章與明信片，歡迎大家自行取用，並且在「聽眾旅行地圖」上留下你「推薦」與「想去」的地點！
 
@@ -62,6 +63,7 @@ sections:
         folder: ./images/holi
         prefix: holi-
         count: 10
+        exclude: [1, 2, 5]
       - label: 國家地理頻道拍攝的 Holi 實況影片
         mode: youtube
         href: https://www.youtube.com/watch?v=AbFIkJ8KFZ8
@@ -82,6 +84,7 @@ sections:
         folder: ./images/punjab
         prefix: punjab-
         count: 14
+        exclude: [1, 2, 12]
       - label: 印度自助旅行實用建議
         mode: deck
         deck: india-travel-tips
@@ -100,9 +103,9 @@ sections:
       - label: 安地斯文化簡介
         mode: deck
         deck: andes
-      - label: 拉巴斯現代商場裡的傳統音樂
-        mode: youtube
-        href: https://www.youtube.com/watch?v=K-P5YymIYs4
+      # - label: 拉巴斯現代商場裡的傳統音樂
+      #   mode: youtube
+      #   href: https://www.youtube.com/watch?v=K-P5YymIYs4
       - label: 波多西的礦坑內部
         mode: youtube
         href: https://www.youtube.com/watch?v=VrHZGKOmyY8
@@ -111,11 +114,13 @@ sections:
         folder: ./images/bolivia
         prefix: bolivia-
         count: 31
+        exclude: [3, 5, 6, 7, 17, 22, 24, 27]
       - label: 智利照片集
         mode: album
         folder: ./images/chile
         prefix: chile-
         count: 13
+        exclude: [4, 6, 9, 10, 11, 12,13]
       - label: 智利中部谷地的葡萄種植
         mode: youtube
         href: https://www.youtube.com/watch?v=lYrDLZbrhd8
@@ -180,8 +185,12 @@ sections:
       - label: 抽選聽眾問題
         mode: html-page
         href: ./slides/07a-qa-picker.html
-      - 現場開放提問
-      - 介紹本年度明信片與紀念章
+      - label: 明信片
+        mode: image
+        href: ./images/india_4x6_stylized_insets.svg
+      - label: 印章
+        mode: image
+        href: ./images/stamp.png
       - 活動紀錄拍照
 
   - type: closing

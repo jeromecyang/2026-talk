@@ -131,6 +131,10 @@ golden-triangle:
           body: 釋迦牟尼佛在印度教傳統中被納入毗濕奴的第九化身，展現了印度宗教史上彼此融合與吸收的特色。
 
     - layout: image
+      title: 2026年印度史詩大片電影《羅摩衍那：神起》（台灣 2027/1/8 上映）
+      image: https://instagram.fkhh1-2.fna.fbcdn.net/v/t39.99422-6/862660458_1607526520853620_7590776541614630016_n.png?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDAyMDAyNTg5OTY1MDc1NTQ3OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=tnH7RwBDD_AQ7kNvwGn6ZV9&_nc_oc=Adr5APMZCKLA_xl-kVFsNeFmeGSuSAZQhgRIcCeOnIR3ZgSfeNDBz2dat7m04uOCpYg&_nc_zt=14&_nc_ht=instagram.fkhh1-2.fna&_nc_gid=n9mKAmteHYYjOqb05y2dqg&_nc_ss=7a7a8&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQZpT0c9lPxj9oaqx9QQmQWyEN4t8euZ258pRkilwjA4nw&oe=6B3640DF
+
+    - layout: image
       title: 克利須拿 (Krishna) 與拉達 (Radha) 的愛情故事
       image: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Radha_Syamasundar_Vrindavan_Radhastami_2004.jpg/960px-Radha_Syamasundar_Vrindavan_Radhastami_2004.jpg
       imageCredit: Sahadeva / Wikimedia Commons (CC BY-SA 3.0)
@@ -320,6 +324,7 @@ bolivia-chile-travel-tips:
     - layout: bullets
       kicker: 玻利維亞與智利
       title: 玻利維亞與智利旅行實用建議
+      image: ./images/chile-bus.jpg
       items:
         - heading: 高海拔旅行預備與適應
           body: 出發前看旅遊門診先拿藥，剛抵達時避免劇烈活動，由低而高漸進式往上。
@@ -352,3 +357,14 @@ map-making:
         - tag: 03 · 尺度取捨
           title: 符合呈現的幾何簡化
           body: 配合地圖比例尺與呈現載具，適度簡化線條與多邊形頂點（如 Douglas-Peucker、Visvalingam 演算法或 TopoJSON），兼顧視覺清晰、載入效能與關鍵地理輪廓。
+
+postcard-stamp:
+  title: 2026-2027 年度明信片與印章
+  slides:
+    - layout: cards
+      title: 2026-2027 年度明信片與印章
+      cards:
+        - image: ./images/india_4x6_stylized_insets.svg
+          # imagePosition: center top
+        - image: ./images/postcard-stamp-2026.jpg
+          # imagePosition: center top
