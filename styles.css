@@ -278,6 +278,37 @@ main {
   color: var(--ink);
 }
 
+/* Plain-text intro / note section (unnumbered, hidden from index nav) */
+.text-section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.text-section-title {
+  margin: 0 0 12px;
+  font-size: clamp(25px, 3vw, 29px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.text-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.text-section-body p {
+  margin: 0;
+  font-size: clamp(19px, 2.4vw, 22.5px);
+  line-height: 1.7;
+  color: var(--ink-muted);
+  white-space: pre-line;
+}
+
 /* Section Card */
 .section-card {
   background: var(--surface);
@@ -2249,7 +2280,8 @@ footer {
     gap: 14px;
   }
 
-  .section-card {
+  .section-card,
+  .text-section-card {
     padding: 16px 16px 18px;
   }
 
@@ -2445,6 +2477,7 @@ footer {
   }
 
   .section-card,
+  .text-section-card,
   .closing-card {
     break-inside: avoid;
     box-shadow: none;

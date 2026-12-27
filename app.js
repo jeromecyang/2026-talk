@@ -1320,8 +1320,16 @@
 
   function normalizeSections(rawSections) {
     const list = Array.isArray(rawSections) ? rawSections : [];
-    return list.map((sec, secIdx) => {
-      const seqNum = secIdx + 1;
+    let chapterCount = 0;
+    return list.map((sec, rawIdx) => {
+      const isText = sec.type === "text";
+      const hideInNav = sec.hideInNav === true || (isText && sec.hideInNav !== false);
+      if (isText) {
+        const id = sec.id || `intro-${rawIdx + 1}`;
+        return { ...sec, id, num: sec.num != null ? String(sec.num) : "", hideInNav, chapterIdx: -1, items: [] };
+      }
+      const chapterIdx = chapterCount++;
+      const seqNum = chapterIdx + 1;
       const num = sec.num != null && sec.num !== "" ? String(sec.num) : String(seqNum).padStart(2, "0");
       const id = sec.id || `sec-${seqNum}`;
       const rawItems = Array.isArray(sec.items) ? sec.items : [];
@@ -1331,7 +1339,7 @@
         const itemId = item.id || `${seqNum}${code}`;
         return { ...item, code, id: itemId };
       });
-      return { ...sec, id, num, items };
+      return { ...sec, id, num, hideInNav, chapterIdx, items };
     });
   }
 
@@ -1381,11 +1389,12 @@
     const sections = normalizeSections(data.sections);
 
     if (navEl) {
-      navEl.innerHTML = sections
+      const navSections = sections.filter((sec) => !sec.hideInNav);
+      navEl.innerHTML = navSections
         .map(
           (sec, idx) => `
-          <a class="nav-pill ${idx === 0 ? "is-active" : ""}" data-sec="${sec.type === "closing" ? "closing" : idx % 7}" href="#${escapeHtml(sec.id)}">
-            <span class="nav-pill-num">${escapeHtml(sec.num)}</span>${escapeHtml(sec.navLabel || sec.title)}
+          <a class="nav-pill ${idx === 0 ? "is-active" : ""}" data-sec="${sec.type === "closing" ? "closing" : sec.chapterIdx % 7}" href="#${escapeHtml(sec.id)}">
+            ${sec.num ? `<span class="nav-pill-num">${escapeHtml(sec.num)}</span>` : ""}${escapeHtml(sec.navLabel || sec.title)}
           </a>
         `
         )
@@ -1394,8 +1403,24 @@
 
     if (mainEl) {
       mainEl.innerHTML = sections
-        .map((sec, secIdx) => {
+        .map((sec) => {
           const titleId = `${sec.id}-title`;
+          if (sec.type === "text") {
+            const paragraphs = Array.isArray(sec.body) ? sec.body : sec.body ? [sec.body] : [];
+            return `
+              <section class="text-section-card" id="${escapeHtml(sec.id)}"${sec.title ? ` aria-labelledby="${escapeHtml(titleId)}"` : ""}>
+                ${sec.title ? `<h2 class="text-section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>` : ""}
+                ${
+                  paragraphs.length
+                    ? `<div class="text-section-body">
+                         ${paragraphs.filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+                       </div>`
+                    : ""
+                }
+              </section>
+            `;
+          }
+
           if (sec.type === "closing") {
             return `
               <section class="closing-card" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
@@ -1410,7 +1435,7 @@
           const isSingle = sec.layout === "single" || (!sec.layout && sec.items.length === 1);
 
           return `
-            <section class="section-card" data-sec="${secIdx % 7}" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
+            <section class="section-card" data-sec="${sec.chapterIdx % 7}" id="${escapeHtml(sec.id)}" aria-labelledby="${escapeHtml(titleId)}">
               <div class="section-header">
                 <span class="section-num">${escapeHtml(sec.num)}</span>
                 <h2 class="section-title" id="${escapeHtml(titleId)}">${escapeHtml(sec.title)}</h2>
