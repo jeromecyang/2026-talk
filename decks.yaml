@@ -357,14 +357,3 @@ map-making:
         - tag: 03 · 尺度取捨
           title: 符合呈現的幾何簡化
           body: 配合地圖比例尺與呈現載具，適度簡化線條與多邊形頂點（如 Douglas-Peucker、Visvalingam 演算法或 TopoJSON），兼顧視覺清晰、載入效能與關鍵地理輪廓。
-
-postcard-stamp:
-  title: 2026-2027 年度明信片與印章
-  slides:
-    - layout: cards
-      title: 2026-2027 年度明信片與印章
-      cards:
-        - image: ./images/india_4x6_stylized_insets.svg
-          # imagePosition: center top
-        - image: ./images/postcard-stamp-2026.jpg
-          # imagePosition: center top
