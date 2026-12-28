@@ -1,8 +1,12 @@
 # macOS
 .DS_Store
 
-# Images
+# Environment & secrets
+.env
+
+# Images & staging
 images/
+images-optimized/
 *.jpg
 *.jpeg
 *.png

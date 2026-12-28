@@ -18,6 +18,9 @@
 
 pageTitle: 休息之後，繼續前進 — 旅行熱炒店 2026/2027 年講座與聽友小聚
 
+# 圖片 CDN 主路徑（註解掉或留空即可切回本機 ./images）
+imageBaseUrl: https://ik.imagekit.io/bg6mlrw7i/2026-talk
+
 hero:
   eyebrow: 旅行熱炒店講座與聽友小聚 · 2026 / 2027
   title: 休息之後，繼續前進

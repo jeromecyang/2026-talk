@@ -158,7 +158,20 @@
   };
 
   let talkDecks = {};
+  let imageBaseUrl = "";
   let itemConfigMap = new Map();
+
+  function resolveImageUrl(rawUrl) {
+    const url = String(rawUrl || "").trim();
+    if (!url || !imageBaseUrl) return url;
+    if (/^(?:\.?\/)?images\/(.+)$/.test(url)) {
+      return `${imageBaseUrl}/${url.replace(/^(?:\.?\/)?images\//, "")}`;
+    }
+    if (/^(?:\.?\/)?images\/?$/.test(url)) {
+      return imageBaseUrl;
+    }
+    return url;
+  }
   let activeDeck = null;
   let activeSlideIdx = 0;
   let activeFocusIdx = -1;
@@ -215,7 +228,7 @@
                     c.image
                       ? `<div class="deck-card-media">
                            <img
-                             src="${escapeHtml(c.image)}"
+                             src="${escapeHtml(resolveImageUrl(c.image))}"
                              alt="${escapeHtml(c.imageAlt || c.title || "")}"
                              style="${c.imageFit ? `object-fit:${escapeHtml(c.imageFit)};` : ""}${c.imagePosition ? `object-position:${escapeHtml(c.imagePosition)};` : ""}"
                            />
@@ -261,7 +274,7 @@
           <figure class="deck-bullets-media">
             <div class="deck-bullets-media-frame${imgFit === "cover" ? " is-cover" : ""}">
               <img
-                src="${escapeHtml(slide.image)}"
+                src="${escapeHtml(resolveImageUrl(slide.image))}"
                 alt="${escapeHtml(slide.imageAlt || slide.imageCaption || slide.title || "")}"
                 style="${imgStyle}"
               />
@@ -339,7 +352,7 @@
         <div class="deck-canvas deck-canvas--image">
           <div class="deck-image-frame ${isCover ? "deck-image-frame--cover" : ""}">
             <img
-              src="${escapeHtml(slide.image)}"
+              src="${escapeHtml(resolveImageUrl(slide.image))}"
               alt="${escapeHtml(slide.imageAlt || slide.caption || slide.title || "")}"
               style="${slide.imagePosition ? `object-position:${escapeHtml(slide.imagePosition)};` : ""}"
             />
@@ -360,9 +373,9 @@
       const rawImages = Array.isArray(slide.images) ? slide.images : [];
       const items = rawImages.map((entry, idx) =>
         typeof entry === "string"
-          ? { image: entry, caption: "", imageAlt: "", imageFit: "", imagePosition: "", imageCredit: "", idx }
+          ? { image: resolveImageUrl(entry), caption: "", imageAlt: "", imageFit: "", imagePosition: "", imageCredit: "", idx }
           : {
-              image: (entry && (entry.image || entry.src)) || "",
+              image: resolveImageUrl((entry && (entry.image || entry.src)) || ""),
               caption: (entry && entry.caption) || "",
               imageAlt: (entry && entry.imageAlt) || "",
               imageFit: (entry && entry.imageFit) || "",
@@ -779,13 +792,13 @@
     if (Array.isArray(item.photos) && item.photos.length) {
       return item.photos.map((p, idx) =>
         typeof p === "string"
-          ? { src: p, caption: "", index: idx + 1 }
-          : { src: p.src || p.image || "", caption: p.caption || "", index: idx + 1 }
+          ? { src: resolveImageUrl(p), caption: "", index: idx + 1 }
+          : { src: resolveImageUrl(p.src || p.image || ""), caption: p.caption || "", index: idx + 1 }
       ).filter((p) => p.src);
     }
     const count = Number(item.count || 0);
     if (item.folder && count > 0) {
-      const folder = String(item.folder).replace(/\/+$/, "");
+      const folder = resolveImageUrl(String(item.folder).replace(/\/+$/, ""));
       const prefix = item.prefix != null ? String(item.prefix) : "";
       const ext = String(item.ext || "jpg").replace(/^\./, "");
       const pad = item.pad != null ? Number(item.pad) : 2;
@@ -1358,7 +1371,7 @@
   }
 
   function renderPointButton(item, itemKey) {
-    const href = item.href || "#";
+    const href = item.href ? resolveImageUrl(item.href) : "#";
     itemConfigMap.set(itemKey, item);
 
     const attrs = [
@@ -1427,7 +1440,7 @@
               <section class="text-section-card${hasBanner ? " text-section-card--has-banner" : ""}" id="${escapeHtml(sec.id)}"${sec.title ? ` aria-labelledby="${escapeHtml(titleId)}"` : ""}>
                 ${
                   hasBanner
-                    ? `<img class="text-section-banner" src="${escapeHtml(sec.banner)}" alt="${escapeHtml(sec.bannerAlt || sec.title || "")}" />`
+                    ? `<img class="text-section-banner" src="${escapeHtml(resolveImageUrl(sec.banner))}" alt="${escapeHtml(sec.bannerAlt || sec.title || "")}" />`
                     : ""
                 }
                 ${
@@ -1622,6 +1635,7 @@
         throw new Error("content.yaml 解析結果為空");
       }
       talkDecks = decksData && typeof decksData === "object" ? decksData : {};
+      imageBaseUrl = String(contentData.imageBaseUrl || "").trim().replace(/\/+$/, "");
       renderContent(contentData);
       const pointLinks = wirePointButtons();
       handleInitialHash(pointLinks);
